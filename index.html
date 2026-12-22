@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Lộc Cuteo Luyện đề Cuối kìiiii 1 - Protip: 67</title>
+  <title>Lộc Cuteo — Ôn tập Cuối kì 1 Khối 7</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,6 +102,26 @@
     .tile-card.bad { background-color: rgba(255, 59, 48, 0.18); border-color: #FF3B30; box-shadow: 0 3px 0 #B81E16; }
     .tile-slot-fixed { visibility: hidden; pointer-events: none; }
 
+    /* Khoá mục KHTN — phông bạc */
+    .tile-locked {
+      background: linear-gradient(145deg, #2a3138, #1a1f24) !important;
+      border-color: #8a929a !important;
+      box-shadow: 0 3px 0 #4b535a !important;
+      cursor: not-allowed;
+      user-select: none;
+      pointer-events: none;
+      filter: saturate(0.15) brightness(0.95);
+    }
+    [data-theme="light"] .tile-locked {
+      background: linear-gradient(145deg, #e5e9ee, #c9cfd6) !important;
+      border-color: #8a929a !important;
+      box-shadow: 0 3px 0 #9aa2aa !important;
+    }
+    .tile-locked .locked-title { color: #d7dde3 !important; }
+    .tile-locked .locked-desc  { color: #9aa3ab !important; }
+    [data-theme="light"] .tile-locked .locked-title { color: #3a4046 !important; }
+    [data-theme="light"] .tile-locked .locked-desc  { color: #5f676e !important; }
+
     @keyframes shakeCorrect1s {
       0%, 100% { transform: translate(0, 0); }
       10% { transform: translate(-6px, 3px); }
@@ -189,6 +209,12 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="#1CB0F6"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
           <span id="headerStreak">0</span>
         </div>
+        <button id="aiBtn" onclick="openAiModal()" class="w-9 h-9 rounded-xl bg-app-card border-2 border-app-border flex items-center justify-center text-app-text hover:border-app-teal transition" aria-label="Cấu hình AI chấm bài" title="AI chấm bài">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.8 4.8L18.6 9.6l-4.8 1.8L12 16.2l-1.8-4.8L5.4 9.6l4.8-1.8L12 3z"/>
+            <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>
+          </svg>
+        </button>
         <button id="themeToggleBtn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-app-card border-2 border-app-border flex items-center justify-center text-app-text hover:border-app-amber transition" aria-label="Chuyển nền sáng hoặc tối" title="Sáng / Tối"></button>
         <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-app-card border-2 border-app-border flex items-center justify-center text-app-text hover:border-app-blue transition" aria-label="Bật hoặc tắt âm thanh"></button>
       </div>
@@ -294,6 +320,50 @@
     </div>
   </div>
 
+  <!-- AI CONFIG MODAL -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target.id==='aiModal')closeAiModal()">
+    <div class="w-full max-w-md bg-app-card border-2 border-app-border rounded-3xl p-5 space-y-4 fade-up shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Cấu hình AI chấm bài</h3>
+        <button onclick="closeAiModal()" class="w-8 h-8 rounded-xl bg-app-bg border border-app-border flex items-center justify-center text-app-muted hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="block">
+          <span class="text-xs font-black text-app-muted">Nhà cung cấp AI</span>
+          <select id="aiProvider" class="w-full mt-1 px-4 py-3 rounded-2xl bg-app-bg border-2 border-app-border text-sm font-extrabold text-white focus:outline-none">
+            <option value="off">Tắt (dùng chấm nội bộ)</option>
+            <option value="gemini">Google Gemini (miễn phí)</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs font-black text-app-muted">API Key</span>
+          <input id="aiKeyInput" type="password" autocomplete="off" placeholder="Dán API key vào đây..." class="w-full mt-1 px-4 py-3 rounded-2xl bg-app-bg border-2 border-app-blue text-sm font-extrabold text-white focus:outline-none" />
+        </label>
+        <label class="block">
+          <span class="text-xs font-black text-app-muted">Model (tùy chọn)</span>
+          <input id="aiModelInput" type="text" autocomplete="off" placeholder="gemini-2.0-flash / gpt-4o-mini" class="w-full mt-1 px-4 py-3 rounded-2xl bg-app-bg border-2 border-app-border text-sm font-extrabold text-white focus:outline-none" />
+        </label>
+        <p class="text-[11px] font-bold text-app-muted leading-relaxed">
+          Key chỉ lưu trong trình duyệt của bạn (localStorage) và gửi trực tiếp đến API nhà cung cấp. Không qua server trung gian.
+          AI sẽ được dùng để chấm các câu <b>Tự luận — Viết câu trả lời</b>.
+        </p>
+        <div id="aiStatus" class="text-xs font-black"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="testAi()" class="btn-3d px-4 py-2.5 rounded-2xl bg-app-bg border-2 border-app-border text-xs font-black text-app-muted hover:text-white">Kiểm tra kết nối</button>
+        <div class="flex gap-2">
+          <button onclick="closeAiModal()" class="btn-3d px-4 py-2.5 rounded-2xl bg-app-bg border-2 border-app-border text-xs font-black text-app-muted hover:text-white">Hủy</button>
+          <button onclick="saveAiModal()" class="btn-3d btn-green px-5 py-2.5 rounded-2xl text-xs font-black uppercase">Lưu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-app-card border-2 border-app-amber text-app-amber text-xs sm:text-sm font-black shadow-xl text-center max-w-[90vw]"></div>
 
@@ -310,7 +380,7 @@
 
   <script>
     // =========================================================================
-    // 1. CUSTOM INLINE SVG ICONS (ZERO EMOJIS)
+    // 1. CUSTOM INLINE SVG ICONS
     // =========================================================================
     const SVG = {
       back: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
@@ -325,25 +395,23 @@
       soundOff: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`,
       sun: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#FFC800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
       moon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`,
+      lock: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg>`,
     };
 
     // =========================================================================
-    // 2. KHTN ILLUSTRATIONS (INLINE SVG MATCHING EXAM PHOTOS)
+    // 2. KHTN ILLUSTRATIONS
     // =========================================================================
     const KHTN_SVG = {
       q5_atoms: `
       <svg viewBox="0 0 440 165" class="w-full max-w-lg mx-auto my-1 text-white" font-family="Nunito, sans-serif" font-weight="800">
-        <!-- X -->
         <g transform="translate(75,75)">
           <circle r="54" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
           <circle r="35" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
           <circle r="20" fill="#64748b" fill-opacity="0.45" stroke="currentColor" stroke-width="1.5"/>
           <text y="-2" text-anchor="middle" font-size="10" fill="currentColor">6p</text>
           <text y="11" text-anchor="middle" font-size="10" fill="currentColor">6n</text>
-          <!-- 2 inner electrons -->
           <circle cx="0" cy="-35" r="4" fill="currentColor"/>
           <circle cx="0" cy="35" r="4" fill="currentColor"/>
-          <!-- 4 outer electrons -->
           <circle cx="38.2" cy="-38.2" r="4" fill="currentColor"/>
           <circle cx="38.2" cy="38.2" r="4" fill="currentColor"/>
           <circle cx="-38.2" cy="38.2" r="4" fill="currentColor"/>
@@ -351,7 +419,6 @@
         </g>
         <text x="75" y="154" text-anchor="middle" font-size="15" fill="currentColor">X</text>
 
-        <!-- Y -->
         <g transform="translate(220,75)">
           <circle r="54" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
           <circle r="35" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
@@ -360,7 +427,6 @@
           <text y="11" text-anchor="middle" font-size="10" fill="currentColor">7n</text>
           <circle cx="0" cy="-35" r="4" fill="currentColor"/>
           <circle cx="0" cy="35" r="4" fill="currentColor"/>
-          <!-- 5 outer electrons -->
           <circle cx="0" cy="-54" r="4" fill="currentColor"/>
           <circle cx="51.4" cy="-16.7" r="4" fill="currentColor"/>
           <circle cx="31.7" cy="43.7" r="4" fill="currentColor"/>
@@ -369,7 +435,6 @@
         </g>
         <text x="220" y="154" text-anchor="middle" font-size="15" fill="currentColor">Y</text>
 
-        <!-- Z -->
         <g transform="translate(365,75)">
           <circle r="54" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
           <circle r="35" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
@@ -406,10 +471,10 @@
         </table>
         <div class="grid grid-cols-2 gap-2 max-w-xl mx-auto text-white">
           ${[
-            { lbl:'A', path:'M25 78 L125 78', extra:'M25 78 L125 78', dashed:'' },
-            { lbl:'B', path:'M25 78 L55 78 L55 18 L125 18', extra:'', dashed:'M125 18 L125 78 M55 18 L55 78' },
-            { lbl:'C', path:'M25 78 L125 18', extra:'', dashed:'M125 18 L125 78 M25 78 L25 78' },
-            { lbl:'D', path:'M25 78 L125 78 L125 18', extra:'', dashed:'M125 18 L25 18' }
+            { lbl:'A', path:'M25 78 L125 78', dashed:'' },
+            { lbl:'B', path:'M25 78 L55 78 L55 18 L125 18', dashed:'M125 18 L125 78 M55 18 L55 78' },
+            { lbl:'C', path:'M25 78 L125 18', dashed:'M125 18 L125 78' },
+            { lbl:'D', path:'M25 78 L125 78 L125 18', dashed:'M125 18 L25 18' }
           ].map(g => `
             <div class="p-2 rounded-2xl bg-app-bg border border-app-border">
               <svg viewBox="0 0 150 92" class="w-full h-24">
@@ -468,14 +533,12 @@
         <svg viewBox="0 0 130 130" class="w-32 h-32 text-white">
           <circle cx="65" cy="65" r="56" fill="#f8fafc" stroke="#111827" stroke-width="8"/>
           <text x="65" y="58" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="24" fill="#111827">8m</text>
-          <!-- left car -->
           <g transform="translate(20,68)" fill="#111827">
             <rect x="0" y="6" width="28" height="12" rx="3"/>
             <path d="M5 6 L9 0 H20 L24 6 Z"/>
             <circle cx="6" cy="19" r="3" fill="#111827"/>
             <circle cx="22" cy="19" r="3" fill="#111827"/>
           </g>
-          <!-- right car -->
           <g transform="translate(82,68)" fill="#111827">
             <rect x="0" y="6" width="28" height="12" rx="3"/>
             <path d="M5 6 L9 0 H20 L24 6 Z"/>
@@ -489,14 +552,12 @@
       q22_piano: `
       <div class="my-2 overflow-x-auto">
         <svg viewBox="0 0 420 130" class="w-full min-w-[320px] max-w-lg mx-auto text-white" font-family="Nunito, sans-serif" font-weight="800">
-          <!-- white keys -->
           ${['Do','Re','Mi','Fa','Sol','La','Si','Do'].map((n,i) => `
             <g transform="translate(${10 + i*50},8)">
               <rect x="0" y="0" width="48" height="92" rx="4" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.8"/>
               <text x="24" y="112" text-anchor="middle" font-size="10" fill="currentColor">${n}</text>
             </g>
           `).join('')}
-          <!-- black keys (2 + 3 pattern) -->
           ${[0.72, 1.72, 3.72, 4.72, 5.72].map(pos => `
             <rect x="${10 + pos*50 - 13}" y="8" width="26" height="56" rx="4" fill="#111827" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2"/>
           `).join('')}
@@ -520,7 +581,7 @@
     };
 
     // =========================================================================
-    // 3. DATA: NGỮ VĂN (4 NGỮ LIỆU + DÀN Ý PHẦN VIẾT)
+    // 3. DATA: NGỮ VĂN
     // =========================================================================
     const VAN_CORPUS = {
       1: {
@@ -572,7 +633,7 @@
 3. Kết bài: Khẳng định lại tình cảm, suy nghĩ; mong muốn, nguyện vọng.`;
 
     // =========================================================================
-    // 4. DATA: TIẾNG ANH (10s FORMULA CARDS + UNDERLINED PRONUNCIATION)
+    // 4. DATA: TIẾNG ANH
     // =========================================================================
     const FORMULAS = {
       ed: { title: 'Phát âm đuôi -ED', body: '• /ɪd/: sau /t/, /d/ (donated, provided, flooded, interested)\n• /t/: sau âm vô thanh /p, k, f, s, ʃ, tʃ/ (helped, worked, reduced)\n• /d/: các trường hợp còn lại (changed, saved, volunteered, followed)' },
@@ -592,7 +653,7 @@
       { q: 'I.2. Choose the word whose <u>ed</u> ending is pronounced differently: A. donat<u>ed</u>  B. provid<u>ed</u>  C. flood<u>ed</u>  D. chang<u>ed</u>', opts: ['A. donat<u>ed</u>', 'B. provid<u>ed</u>', 'C. flood<u>ed</u>', 'D. chang<u>ed</u>'], ans: 3, f: 'ed' },
       { q: 'I.3. Choose the word whose <u>ed</u> ending is pronounced differently: A. sav<u>ed</u>  B. interest<u>ed</u>  C. volunteer<u>ed</u>  D. disabl<u>ed</u>', opts: ['A. sav<u>ed</u>', 'B. interest<u>ed</u>', 'C. volunteer<u>ed</u>', 'D. disabl<u>ed</u>'], ans: 1, f: 'ed' },
       { q: 'I.5. Choose the word whose <u>ed</u> ending is pronounced differently: A. help<u>ed</u>  B. work<u>ed</u>  C. reduc<u>ed</u>  D. follow<u>ed</u>', opts: ['A. help<u>ed</u>', 'B. work<u>ed</u>', 'C. reduc<u>ed</u>', 'D. follow<u>ed</u>'], ans: 3, f: 'ed' },
-      { q: 'I.10. Choose the word whose <u>s/es</u> ending is pronounced differently: A. kite<u>s</u>  B. place<u>s</u>  C. wash<u>es</u>  D. race<u>s</u>', opts: ['A. kite<u>s</u>', 'B. place<u>es</u>', 'C. wash<u>es</u>', 'D. rac<u>es</u>'], ans: 0, f: 's' },
+      { q: 'I.10. Choose the word whose <u>s/es</u> ending is pronounced differently: A. kite<u>s</u>  B. place<u>s</u>  C. wash<u>es</u>  D. race<u>s</u>', opts: ['A. kite<u>s</u>', 'B. place<u>s</u>', 'C. wash<u>es</u>', 'D. rac<u>es</u>'], ans: 0, f: 's' },
       { q: 'II.2. Stress: A. hobby  B. guitar  C. collect  D. enjoy', opts: ['A. hobby', 'B. guitar', 'C. collect', 'D. enjoy'], ans: 0, f: 'stress' },
       { q: 'II.7. Stress: A. homeless  B. provide  C. donation  D. encourage', opts: ['A. homeless', 'B. provide', 'C. donation', 'D. encourage'], ans: 0, f: 'stress' },
       { q: 'C.I.1. Bella is getting fat, so she wants to lose ________.', opts: ['A. balance', 'B. health', 'C. weight', 'D. interest'], ans: 2, f: 'vocab' },
@@ -627,7 +688,7 @@
     ];
 
     // =========================================================================
-    // 5. DATA: LỊCH SỬ VÀ ĐỊA LÍ (30 MCQ + 8 ESSAY + GHÉP MỐC NHANH)
+    // 5. DATA: LỊCH SỬ VÀ ĐỊA LÍ
     // =========================================================================
     const HIS_MCQ = [
       { q: 'Câu 1. Đinh Bộ Lĩnh lên ngôi hoàng đế vào thời gian nào?', opts: ['A. Năm 968', 'B. Năm 969', 'C. Năm 970', 'D. Năm 971'], ans: 0 },
@@ -683,7 +744,7 @@
     ];
 
     // =========================================================================
-    // 6. DATA: KHTN 7 (BỔ SUNG HÌNH MINH HỌA ĐÚNG ĐỀ)
+    // 6. DATA: KHTN 7 (vẫn giữ dữ liệu, chỉ khoá UI)
     // =========================================================================
     const KHTN_MCQ = [
       { q: 'Câu 1. Trình tự hình thành kĩ năng đo: (1) Thực hiện đo (2) Ước lượng chọn dụng cụ (3) Phân tích kết quả (4) Đánh giá độ chính xác.', opts: ['A. 1, 2, 3, 4', 'B. 1, 3, 2, 4', 'C. 3, 2, 4, 1', 'D. 2, 1, 4, 3'], ans: 3 },
@@ -748,6 +809,19 @@
     // 7. STATE & PERSISTENCE
     // =========================================================================
     const STORE_KEY = 'loc_cuteo_ck1_4mon_v2';
+    const AI_KEY = 'loc_cuteo_ai_cfg_v1';
+
+    let aiCfg = (() => {
+      try {
+        const raw = localStorage.getItem(AI_KEY);
+        return raw ? JSON.parse(raw) : { provider: 'off', apiKey: '', model: '' };
+      } catch { return { provider: 'off', apiKey: '', model: '' }; }
+    })();
+    function saveAiCfg() { try { localStorage.setItem(AI_KEY, JSON.stringify(aiCfg)); } catch {} }
+    function aiReady() {
+      return !!(aiCfg && aiCfg.provider && aiCfg.provider !== 'off' && aiCfg.apiKey && aiCfg.apiKey.trim());
+    }
+
     function makeDefaultState() {
       return {
         appName: 'Lộc Cuteo',
@@ -793,18 +867,61 @@
       document.getElementById('renameModal').classList.remove('hidden');
       setTimeout(() => { input.focus(); input.select(); }, 60);
     }
-    function closeRenameModal() {
-      document.getElementById('renameModal').classList.add('hidden');
-    }
+    function closeRenameModal() { document.getElementById('renameModal').classList.add('hidden'); }
     function saveAppName() {
       const input = document.getElementById('renameInput');
       const val = (input.value || '').trim();
       state.appName = val || 'Lộc Cuteo';
-      saveState();
-      applyAppName();
-      closeRenameModal();
+      saveState(); applyAppName(); closeRenameModal();
       if (view === 'home') render();
       showToast(`Đã đổi tên thành "${state.appName}"`);
+    }
+
+    // --- AI MODAL ---
+    function openAiModal() {
+      sfxTap();
+      document.getElementById('aiProvider').value = aiCfg.provider || 'off';
+      document.getElementById('aiKeyInput').value = aiCfg.apiKey || '';
+      document.getElementById('aiModelInput').value = aiCfg.model || '';
+      const st = document.getElementById('aiStatus');
+      st.textContent = aiReady() ? 'AI đang bật' : 'AI đang tắt (dùng chấm nội bộ)';
+      st.className = 'text-xs font-black ' + (aiReady() ? 'text-app-teal' : 'text-app-muted');
+      document.getElementById('aiModal').classList.remove('hidden');
+    }
+    function closeAiModal() { document.getElementById('aiModal').classList.add('hidden'); }
+    function saveAiModal() {
+      aiCfg = {
+        provider: document.getElementById('aiProvider').value,
+        apiKey: document.getElementById('aiKeyInput').value.trim(),
+        model: document.getElementById('aiModelInput').value.trim()
+      };
+      saveAiCfg(); closeAiModal(); updateHeader();
+      showToast(aiReady() ? 'Đã bật AI chấm bài' : 'Đã lưu cấu hình AI');
+      if (view === 'play' || view === 'subject_type') render();
+    }
+    async function testAi() {
+      const st = document.getElementById('aiStatus');
+      const cfg = {
+        provider: document.getElementById('aiProvider').value,
+        apiKey: document.getElementById('aiKeyInput').value.trim(),
+        model: document.getElementById('aiModelInput').value.trim()
+      };
+      if (!cfg.provider || cfg.provider === 'off' || !cfg.apiKey) {
+        st.textContent = 'Chưa chọn nhà cung cấp hoặc chưa nhập API key.';
+        st.className = 'text-xs font-black text-app-red';
+        return;
+      }
+      st.textContent = 'Đang kiểm tra kết nối...';
+      st.className = 'text-xs font-black text-app-amber';
+      try {
+        const tmp = { q: 'Câu hỏi test: 1 + 1 = ?', a: '2' };
+        const r = await gradeWithAI(tmp, '2', cfg);
+        st.textContent = 'Kết nối OK — AI trả về điểm: ' + (r.score ?? '?') + '/10';
+        st.className = 'text-xs font-black text-app-green';
+      } catch (e) {
+        st.textContent = 'Lỗi: ' + String(e.message || e).slice(0, 140);
+        st.className = 'text-xs font-black text-app-red';
+      }
     }
 
     let view = 'home';
@@ -896,10 +1013,107 @@
       document.getElementById('soundToggleBtn').innerHTML = state.sound ? SVG.soundOn : SVG.soundOff;
       const themeBtn = document.getElementById('themeToggleBtn');
       if (themeBtn) themeBtn.innerHTML = state.theme === 'light' ? SVG.moon : SVG.sun;
+      const aiBtn = document.getElementById('aiBtn');
+      if (aiBtn) aiBtn.classList.toggle('border-app-teal', aiReady());
     }
 
     // =========================================================================
-    // 8. NAVIGATION
+    // 8. AI GRADING ENGINE
+    // =========================================================================
+    const AI_SUBJECT_NAMES = { van: 'Ngữ văn lớp 7', eng: 'Tiếng Anh lớp 7', his: 'Lịch sử và Địa lí lớp 7', khtn: 'Khoa học tự nhiên lớp 7' };
+
+    function buildGradePrompt(item, userAns) {
+      return [
+        'Bạn là giáo viên chấm bài môn ' + (AI_SUBJECT_NAMES[subject] || 'lớp 7') + ' (chương trình GDPT 2018).',
+        'Hãy chấm CÂU TRẢ LỜI của học sinh cho câu hỏi dưới đây.',
+        'YÊU CẦU CHẤM NGHIÊM KHẮC, KHÔNG CẨU THẢ:',
+        '- Đối chiếu TỪNG Ý với đáp án chuẩn; chấp nhận cách diễn đạt tương đương, viết số/đơn vị hợp lý (VD: 10,8 km/h = 10.8 km/h = 3 m/s nếu đổi đúng).',
+        '- Thiếu ý bắt buộc, sai số liệu, sai đơn vị, sai dấu, thiếu lập luận → trừ điểm tương ứng.',
+        '- Chỉ cho điểm tối đa (9-10) khi đủ ý và chính xác.',
+        '- Nếu đề yêu cầu tính toán mà học sinh chỉ ghi kết quả đúng, không có bước tính → tối đa 7 điểm.',
+        '- Nếu câu trả lời lạc đề, không liên quan, hoặc bỏ trống → 0 điểm, verdict "wrong".',
+        '',
+        'Trả về DUY NHẤT một JSON hợp lệ (KHÔNG markdown, KHÔNG giải thích ngoài JSON) theo cấu trúc:',
+        '{"score": <số 0-10>, "verdict": "correct"|"partial"|"wrong", "feedback": "<nhận xét ngắn gọn tiếng Việt, chỉ rõ đúng/sai ở đâu>", "missing": ["<ý còn thiếu>", ...], "corrected": "<đáp án chuẩn đã chuẩn hoá>"}',
+        '',
+        'Câu hỏi: ' + item.q,
+        'Đáp án chuẩn: ' + (item.a || item.ans || ''),
+        'Câu trả lời của học sinh: ' + userAns
+      ].join('\n');
+    }
+
+    async function fetchWithTimeout(url, opts, ms = 30000) {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), ms);
+      try { return await fetch(url, { ...opts, signal: c.signal }); }
+      finally { clearTimeout(t); }
+    }
+
+    async function callGemini(prompt, cfg) {
+      const model = cfg.model || 'gemini-2.0-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error('Gemini ' + res.status + ': ' + txt.slice(0, 160));
+      }
+      const data = await res.json();
+      return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+    }
+
+    async function callOpenAI(prompt, cfg) {
+      const model = cfg.model || 'gpt-4o-mini';
+      const res = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.apiKey}` },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: 'Bạn là giáo viên chấm bài nghiêm khắc. Chỉ trả về JSON hợp lệ.' },
+            { role: 'user', content: prompt }
+          ]
+        })
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error('OpenAI ' + res.status + ': ' + txt.slice(0, 160));
+      }
+      const data = await res.json();
+      return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+    }
+
+    function extractJson(text) {
+      if (!text) return null;
+      let t = String(text).trim();
+      t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const i = t.indexOf('{');
+      const j = t.lastIndexOf('}');
+      if (i >= 0 && j > i) t = t.slice(i, j + 1);
+      try { return JSON.parse(t); } catch { return null; }
+    }
+
+    async function gradeWithAI(item, userAns, cfg = aiCfg) {
+      const prompt = buildGradePrompt(item, userAns);
+      let raw;
+      if (cfg.provider === 'gemini') raw = await callGemini(prompt, cfg);
+      else if (cfg.provider === 'openai') raw = await callOpenAI(prompt, cfg);
+      else throw new Error('AI chưa được bật');
+      const parsed = extractJson(raw);
+      if (!parsed) throw new Error('AI không trả về JSON hợp lệ');
+      return parsed;
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION
     // =========================================================================
     function goHome() {
       sfxTap(); view = 'home';
@@ -907,7 +1121,13 @@
       render();
     }
     function openSubject(subj) {
-      sfxTap(); subject = subj;
+      sfxTap();
+      if (subj === 'khtn') {
+        showToast('Mục KHTN đang bị khoá 🔒');
+        sfxBad();
+        return;
+      }
+      subject = subj;
       document.getElementById('gameFooter').classList.add('hidden');
       view = subj === 'van' ? 'van_list' : 'subject_type';
       render();
@@ -956,7 +1176,7 @@
     function closeCelebration() { document.getElementById('celebrationOverlay').classList.add('hidden'); }
 
     // =========================================================================
-    // 9. RENDER
+    // 10. RENDER
     // =========================================================================
     function render() {
       updateHeader();
@@ -971,13 +1191,12 @@
       const vanPct = Math.round([1,2,3,4].reduce((s, n) => s + VAN_CORPUS[n].qa.filter((_, i) => state.van[n][i]).length / VAN_CORPUS[n].qa.length, 0) * 25);
       const engPct = Math.round(((Object.values(state.engMcq).filter(Boolean).length + Object.values(state.engWrt).filter(Boolean).length) / (ENG_MCQ.length + ENG_WRITING.length)) * 100);
       const hisPct = Math.round(((Object.values(state.hisMcq).filter(Boolean).length + Object.values(state.hisWrt).filter(Boolean).length) / (HIS_MCQ.length + HIS_ESSAY.length)) * 100);
-      const khtnPct = Math.round(((Object.values(state.khtnMcq).filter(Boolean).length + Object.values(state.khtnWrt).filter(Boolean).length) / (KHTN_MCQ.length + KHTN_ESSAY.length)) * 100);
 
       main.innerHTML = `
         <div class="fade-up space-y-5">
           <div class="text-center pt-1">
             <h2 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(state.appName || 'Lộc Cuteo')} — Ôn tập Cuối kì 1</h2>
-            <p class="text-xs sm:text-sm font-bold text-app-muted mt-1">Chọn 1 trong 4 môn học bên dưới</p>
+            <p class="text-xs sm:text-sm font-bold text-app-muted mt-1">Chọn 1 trong các môn học bên dưới</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button onclick="openSubject('van')" class="btn-3d tile-card rounded-3xl p-5 text-left flex flex-col justify-between gap-4 hover:border-app-green">
@@ -1016,17 +1235,20 @@
               <div class="w-full h-2.5 bg-app-bg rounded-full overflow-hidden"><div class="h-full bg-app-amber" style="width:${hisPct}%"></div></div>
             </button>
 
-            <button onclick="openSubject('khtn')" class="btn-3d tile-card rounded-3xl p-5 text-left flex flex-col justify-between gap-4 hover:border-app-teal">
+            <!-- KHTN: đã bị khoá (phông bạc, không bấm được) -->
+            <div aria-disabled="true" class="tile-card tile-locked rounded-3xl p-5 text-left flex flex-col justify-between gap-4 relative" title="Mục KHTN đang bị khoá">
               <div class="flex items-center justify-between">
-                <div class="w-12 h-12 rounded-2xl bg-app-teal/15 border-2 border-app-teal text-app-teal flex items-center justify-center">${SVG.atom}</div>
-                <span class="px-2.5 py-1 rounded-xl bg-app-bg border border-app-border text-xs font-black text-app-teal">${khtnPct}%</span>
+                <div class="w-12 h-12 rounded-2xl bg-slate-400/15 border-2 border-slate-400 text-slate-300 flex items-center justify-center">${SVG.atom}</div>
+                <span class="px-2.5 py-1 rounded-xl bg-black/30 border border-slate-400 text-[11px] font-black text-slate-200 inline-flex items-center gap-1">
+                  ${SVG.lock}<span>KHOÁ</span>
+                </span>
               </div>
               <div>
-                <h3 class="text-xl font-black text-white">KHTN</h3>
-                <p class="text-xs font-bold text-app-muted mt-1">Trắc nghiệm có hình minh họa • 10 Tự luận</p>
+                <h3 class="text-xl font-black locked-title">KHTN</h3>
+                <p class="text-xs font-bold locked-desc mt-1">Tạm thời khoá — sẽ mở sau khi hoàn thành các môn khác</p>
               </div>
-              <div class="w-full h-2.5 bg-app-bg rounded-full overflow-hidden"><div class="h-full bg-app-teal" style="width:${khtnPct}%"></div></div>
-            </button>
+              <div class="w-full h-2.5 bg-black/30 rounded-full overflow-hidden"><div class="h-full bg-slate-400/70" style="width:0%"></div></div>
+            </div>
           </div>
         </div>
       `;
@@ -1079,9 +1301,12 @@
             </button>
 
             <button onclick="startSession('essay', 'fill')" class="btn-3d tile-card rounded-3xl p-5 text-left space-y-2 hover:border-app-amber">
-              <div class="text-xs font-black uppercase text-app-amber">Tự luận • Điền từ</div>
-              <div class="text-lg font-black text-white">Ghi đáp án trực tiếp</div>
-              <p class="text-xs font-bold text-app-muted">Tự gõ lại câu hoặc từ khóa trọng tâm</p>
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-black uppercase text-app-amber">Tự luận • Viết câu trả lời</div>
+                <span class="px-2 py-0.5 rounded-lg bg-app-bg border border-app-border text-[10px] font-black ${aiReady() ? 'text-app-teal' : 'text-app-muted'}">${aiReady() ? 'AI chấm: BẬT' : 'Chấm nội bộ'}</span>
+              </div>
+              <div class="text-lg font-black text-white">Gõ đáp án — AI chấm chi tiết</div>
+              <p class="text-xs font-bold text-app-muted">Tự gõ bài làm, AI chấm điểm và chỉ rõ ý đúng/sai, ý còn thiếu (cần API key ở nút ✦ trên header)</p>
             </button>
 
             ${(subject === 'his' || subject === 'khtn') ? `
@@ -1100,6 +1325,7 @@
       const footer = document.getElementById('gameFooter');
       document.getElementById('feedbackBar').classList.add('hidden');
       document.getElementById('checkBtn').disabled = false;
+      document.getElementById('checkBtn').textContent = 'Kiểm tra';
 
       if (playMode === 'match') {
         footer.classList.add('hidden');
@@ -1151,12 +1377,20 @@
         renderFixedTiles();
       } else {
         footer.classList.remove('hidden');
+        const aiBadge = aiReady()
+          ? `<span class="px-2 py-0.5 rounded-lg bg-app-teal/15 border border-app-teal text-[10px] font-black text-app-teal">AI chấm bài: BẬT</span>`
+          : `<span class="px-2 py-0.5 rounded-lg bg-app-bg border border-app-border text-[10px] font-black text-app-muted">Chấm nội bộ (bật AI ở nút ✦)</span>`;
         main.innerHTML = `
           <div class="fade-up">${topBar}
             <div class="bg-app-card border-2 border-app-border rounded-3xl p-5 space-y-4">
-              <div class="text-xs font-black uppercase text-app-amber">Tự luận — Điền đáp án</div>
-              <p class="text-sm sm:text-base font-extrabold text-white">${fmt(item.q)}</p>
-              <textarea id="fillTextarea" rows="3" placeholder="Nhập đáp án của bạn..." class="w-full p-3.5 rounded-2xl bg-app-bg border-2 border-app-amber text-sm font-bold text-white focus:outline-none"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-black uppercase text-app-amber">Tự luận — Viết câu trả lời</div>
+                ${aiBadge}
+              </div>
+              <p class="text-sm sm:text-base font-extrabold text-white leading-relaxed">${fmt(item.q)}</p>
+              ${item.svg ? `<div class="flex justify-center overflow-x-auto py-1">${item.svg}</div>` : ''}
+              <textarea id="fillTextarea" rows="5" placeholder="Nhập lời giải của bạn (trình bày các bước tính, đơn vị, kết luận)..." class="w-full p-3.5 rounded-2xl bg-app-bg border-2 border-app-amber text-sm font-bold text-white focus:outline-none leading-relaxed"></textarea>
+              <p class="text-[11px] font-bold text-app-muted">Viết rõ ràng từng bước để AI chấm chính xác. Có thể dùng dấu phẩy hoặc dấu chấm cho số thập phân.</p>
             </div>
           </div>
         `;
@@ -1227,7 +1461,7 @@
     }
 
     // =========================================================================
-    // 10. ANSWER CHECKING & 10s FORMULA POPUP
+    // 11. ANSWER CHECKING
     // =========================================================================
     function recordCorrect(idx, fKey) {
       state.score += 2; state.streak += 1;
@@ -1263,21 +1497,63 @@
       }
     }
 
-    function checkAnswer() {
+    function localFillCheck(item, idx, rawVal) {
+      const val = normVi(rawVal);
+      const target = normVi(item.blank || item.key || item.ans);
+      const ok = val.length >= 2 && (val.includes(target) || target.includes(val));
+      if (ok) { sfxOk(); triggerCorrectShake1s(); recordCorrect(idx, item.f); showFeedback(true, 'Chính xác!', item.a || item.ans); }
+      else { sfxBad(); recordWrong(item.f); showFeedback(false, 'Đáp án chuẩn:', item.a || item.ans); }
+    }
+
+    async function checkAnswer() {
       const list = getCurrentList();
       const idx = qIdx % list.length;
       const item = list[idx];
+
       if (playMode === 'tiles') {
         const userText = placedIds.map(id => fixedTiles.find(t => t.id === id).text).join(' ');
         const ok = normVi(userText) === normVi(item.chunks.join(' '));
         if (ok) { sfxOk(); triggerCorrectShake1s(); recordCorrect(idx, item.f); showFeedback(true, 'Chính xác nguyên văn!', item.a || item.ans); }
         else { sfxBad(); recordWrong(item.f); showFeedback(false, 'Chưa đúng thứ tự nguyên văn!', item.a || item.ans); }
-      } else {
-        const val = normVi(document.getElementById('fillTextarea')?.value || '');
-        const target = normVi(item.blank || item.key || item.ans);
-        const ok = val.length >= 2 && (val.includes(target) || target.includes(val));
-        if (ok) { sfxOk(); triggerCorrectShake1s(); recordCorrect(idx, item.f); showFeedback(true, 'Chính xác!', item.a || item.ans); }
-        else { sfxBad(); recordWrong(item.f); showFeedback(false, 'Đáp án chuẩn:', item.a || item.ans); }
+        return;
+      }
+
+      // ---- Fill mode ----
+      const ta = document.getElementById('fillTextarea');
+      const rawVal = (ta ? ta.value : '').trim();
+      if (!rawVal) { showToast('Hãy nhập câu trả lời trước đã!'); return; }
+
+      const expected = item.a || item.ans || '';
+
+      if (!aiReady()) {
+        localFillCheck(item, idx, rawVal);
+        return;
+      }
+
+      // AI grading
+      showAiLoading();
+      const checkBtn = document.getElementById('checkBtn');
+      checkBtn.disabled = true;
+
+      try {
+        const res = await gradeWithAI(item, rawVal);
+        let score = Number(res.score);
+        if (!isFinite(score)) score = 0;
+        score = Math.max(0, Math.min(10, score));
+        let verdict = String(res.verdict || '').toLowerCase();
+        if (!['correct', 'partial', 'wrong'].includes(verdict)) {
+          verdict = score >= 7 ? 'correct' : score >= 4 ? 'partial' : 'wrong';
+        }
+        const ok = verdict === 'correct' && score >= 7;
+        if (ok) recordCorrect(idx, item.f); else recordWrong(item.f);
+
+        if (ok) sfxOk(); else sfxBad();
+        showAiFeedback(verdict, score, res.feedback || '', res.missing || [], expected, res.corrected || '');
+      } catch (err) {
+        showToast('AI lỗi: ' + String(err.message || err).slice(0, 80));
+        document.getElementById('feedbackBar').classList.add('hidden');
+        localFillCheck(item, idx, rawVal);
+        checkBtn.disabled = true;
       }
     }
 
@@ -1301,6 +1577,65 @@
         next.className = 'btn-3d btn-red shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
       }
       h.textContent = heading; t.textContent = text;
+      document.getElementById('checkBtn').disabled = true;
+    }
+
+    function showAiLoading() {
+      const bar = document.getElementById('feedbackBar');
+      const icon = document.getElementById('feedbackIcon');
+      const h = document.getElementById('feedbackHeading');
+      const t = document.getElementById('feedbackText');
+      const next = document.getElementById('feedbackNextBtn');
+      bar.classList.remove('hidden');
+      bar.className = 'border-t-2 border-app-blue bg-[#0e2a3a] px-4 py-3';
+      icon.className = 'w-7 h-7 rounded-full bg-app-blue text-app-bg flex items-center justify-center shrink-0 mt-0.5';
+      icon.innerHTML = '';
+      h.className = 'text-sm sm:text-base font-black text-app-blue';
+      h.textContent = 'AI đang chấm bài...';
+      t.textContent = 'Vui lòng chờ trong giây lát. AI sẽ đối chiếu từng ý với đáp án chuẩn.';
+      next.className = 'btn-3d btn-blue shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
+    }
+
+    function showAiFeedback(verdict, score, feedback, missing, expected, corrected) {
+      answered = true;
+      const bar = document.getElementById('feedbackBar');
+      const icon = document.getElementById('feedbackIcon');
+      const h = document.getElementById('feedbackHeading');
+      const t = document.getElementById('feedbackText');
+      const next = document.getElementById('feedbackNextBtn');
+      bar.classList.remove('hidden');
+
+      const verdictText = verdict === 'correct' ? 'ĐÚNG' : verdict === 'partial' ? 'ĐÚNG MỘT PHẦN' : 'SAI';
+
+      if (verdict === 'correct') {
+        bar.className = 'border-t-2 border-app-green bg-[#153112] px-4 py-3';
+        icon.className = 'w-7 h-7 rounded-full bg-app-green text-app-bg flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = SVG.check;
+        h.className = 'text-sm sm:text-base font-black text-app-green';
+        next.className = 'btn-3d btn-green shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
+      } else if (verdict === 'partial') {
+        bar.className = 'border-t-2 border-app-amber bg-[#33270a] px-4 py-3';
+        icon.className = 'w-7 h-7 rounded-full bg-app-amber text-app-bg flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = SVG.check;
+        h.className = 'text-sm sm:text-base font-black text-app-amber';
+        next.className = 'btn-3d btn-blue shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
+      } else {
+        bar.className = 'border-t-2 border-app-red bg-[#38151A] px-4 py-3';
+        icon.className = 'w-7 h-7 rounded-full bg-app-red text-white flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = SVG.cross;
+        h.className = 'text-sm sm:text-base font-black text-app-red';
+        next.className = 'btn-3d btn-red shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
+      }
+
+      h.textContent = `AI chấm: ${score}/10 — ${verdictText}`;
+
+      const lines = [];
+      if (feedback) lines.push(feedback);
+      if (Array.isArray(missing) && missing.length) lines.push('• Ý còn thiếu: ' + missing.join('; '));
+      if (corrected && corrected !== expected) lines.push('• Đáp án AI chuẩn hoá: ' + corrected);
+      lines.push('• Đáp án chuẩn: ' + expected);
+      t.textContent = lines.join('\n');
+
       document.getElementById('checkBtn').disabled = true;
     }
 
