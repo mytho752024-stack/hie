@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lộc Cuteo — Ôn tập Ngữ văn 7</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            app: {
+              bg: '#101A1F',
+              card: '#18262D',
+              cardHover: '#1F313A',
+              border: '#2E434D',
+              green: '#58CC02',
+              greenDark: '#3FA000',
+              blue: '#1CB0F6',
+              blueDark: '#1282BA',
+              red: '#FF3B30',
+              redDark: '#B81E16',
+              amber: '#FFC800',
+              amberDark: '#C99B00',
+              purple: '#B77BFF',
+              text: '#F2F7F9',
+              muted: '#93A8B2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      background-color: #101A1F;
+      color: #F2F7F9;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Tactile 3D buttons */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: none !important;
+    }
+    .btn-green {
+      background-color: #58CC02;
+      color: #0E1A08;
+      box-shadow: 0 4px 0 #3FA000;
+    }
+    .btn-green:disabled {
+      background-color: #27373F;
+      color: #6B828D;
+      box-shadow: 0 4px 0 #1A252B;
+      cursor: not-allowed;
+    }
+    .btn-blue {
+      background-color: #1CB0F6;
+      color: #081821;
+      box-shadow: 0 4px 0 #1282BA;
+    }
+    .btn-red {
+      background-color: #FF3B30;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #B81E16;
+    }
+    .btn-amber {
+      background-color: #FFC800;
+      color: #1D1700;
+      box-shadow: 0 4px 0 #C99B00;
+    }
+
+    .tile-card {
+      background-color: #18262D;
+      border: 2px solid #2E434D;
+      box-shadow: 0 3px 0 #2E434D;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+    .tile-card:hover:not(:disabled) {
+      background-color: #1F313A;
+      border-color: #486573;
+    }
+    .tile-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #2E434D;
+    }
+    .tile-card.picked {
+      background-color: #173445;
+      border-color: #1CB0F6;
+      box-shadow: 0 3px 0 #1282BA;
+    }
+    .tile-card.ok {
+      background-color: #163612;
+      border-color: #58CC02;
+      box-shadow: 0 3px 0 #3FA000;
+    }
+    .tile-card.bad {
+      background-color: #3B171B;
+      border-color: #FF3B30;
+      box-shadow: 0 3px 0 #B81E16;
+    }
+
+    /* Fixed invisible slot so remaining tiles NEVER reshuffle or jump */
+    .tile-slot-fixed {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Strong 1-second screen shake on CORRECT answer */
+    @keyframes strongShake1s {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      5%   { transform: translate(-10px, -6px) rotate(-1.2deg); }
+      10%  { transform: translate(10px, 6px) rotate(1.2deg); }
+      15%  { transform: translate(-12px, 4px) rotate(-1.5deg); }
+      20%  { transform: translate(12px, -4px) rotate(1.5deg); }
+      25%  { transform: translate(-9px, -7px) rotate(-1deg); }
+      30%  { transform: translate(9px, 7px) rotate(1deg); }
+      35%  { transform: translate(-11px, 5px) rotate(-1.3deg); }
+      40%  { transform: translate(11px, -5px) rotate(1.3deg); }
+      45%  { transform: translate(-8px, -4px) rotate(-0.9deg); }
+      50%  { transform: translate(8px, 4px) rotate(0.9deg); }
+      55%  { transform: translate(-7px, 6px) rotate(-0.8deg); }
+      60%  { transform: translate(7px, -6px) rotate(0.8deg); }
+      65%  { transform: translate(-6px, -3px) rotate(-0.6deg); }
+      70%  { transform: translate(6px, 3px) rotate(0.6deg); }
+      75%  { transform: translate(-5px, 2px) rotate(-0.4deg); }
+      80%  { transform: translate(5px, -2px) rotate(0.4deg); }
+      85%  { transform: translate(-3px, -2px) rotate(-0.2deg); }
+      90%  { transform: translate(3px, 2px) rotate(0.2deg); }
+      95%  { transform: translate(-1px, 1px) rotate(0deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .shake-correct-1s {
+      animation: strongShake1s 1s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes popScore10 {
+      0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      55% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .pop-score-10 {
+      animation: popScore10 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+    }
+
+    @keyframes pulseGlowRed {
+      0%, 100% { text-shadow: 0 0 18px rgba(255, 59, 48, 0.65), 0 8px 0 #7A110C; }
+      50% { text-shadow: 0 0 36px rgba(255, 59, 48, 0.95), 0 8px 0 #7A110C; }
+    }
+    .score-10-red {
+      color: #FF3B30;
+      animation: pulseGlowRed 1.4s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.22s ease-out forwards; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-app-bg text-app-text">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-app-bg/95 backdrop-blur border-b-2 border-app-border">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <button onclick="goHome()" class="flex items-center gap-2.5 min-w-0 text-left group">
+        <div class="w-10 h-10 rounded-2xl bg-app-green/15 border-2 border-app-green flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+          <!-- Custom Cute Brand SVG (No emoji) -->
+          <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none">
+            <rect x="6" y="10" width="24" height="19" rx="8" fill="#58CC02"/>
+            <path d="M12 11L15 5L18 9L21 5L24 11" stroke="#FFC800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="13.5" cy="19" r="2.6" fill="#FFFFFF"/>
+            <circle cx="22.5" cy="19" r="2.6" fill="#FFFFFF"/>
+            <circle cx="14.2" cy="19" r="1.2" fill="#101A1F"/>
+            <circle cx="23.2" cy="19" r="1.2" fill="#101A1F"/>
+            <path d="M15 23.5C16.2 25.3 19.8 25.3 21 23.5" stroke="#101A1F" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">Lộc Cuteo</h1>
+          <p class="text-[11px] font-bold text-app-muted leading-tight">Ôn tập Ngữ văn 7 • Cuối kỳ 1</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Total Score -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-app-card border-2 border-app-border text-xs font-black text-app-red">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="#FF3B30"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5z"/></svg>
+          <span id="headerScore">0</span>
+        </div>
+        <!-- Streak -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-app-card border-2 border-app-border text-xs font-black text-app-blue">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="#1CB0F6"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+          <span id="headerStreak">0</span>
+        </div>
+        <!-- Sound toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-app-card border-2 border-app-border flex items-center justify-center text-app-text hover:border-app-blue transition" aria-label="Bật hoặc tắt âm thanh"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main id="appMain" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-5 py-5 pb-32"></main>
+
+  <!-- STICKY BOTTOM ACTION BAR (only shown during gameplay) -->
+  <footer id="gameFooter" class="hidden fixed bottom-0 inset-x-0 z-30 bg-app-bg/95 backdrop-blur border-t-2 border-app-border">
+    <div id="feedbackBar" class="hidden border-b-2 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 flex items-start gap-2.5">
+          <div id="feedbackIcon" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
+          <div class="min-w-0">
+            <div id="feedbackHeading" class="text-sm sm:text-base font-black"></div>
+            <div id="feedbackText" class="text-xs sm:text-sm font-bold opacity-95 mt-0.5 whitespace-pre-line leading-relaxed max-h-36 overflow-y-auto"></div>
+          </div>
+        </div>
+        <button id="feedbackNextBtn" onclick="nextStep()" class="btn-3d shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase tracking-wide">
+          Tiếp tục
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2.5">
+      <button onclick="skipStep()" class="btn-3d px-4 py-3 rounded-2xl bg-app-card border-2 border-app-border text-xs sm:text-sm font-extrabold text-app-muted hover:text-white">
+        Bỏ qua
+      </button>
+      <div class="flex items-center gap-2 flex-1 justify-end">
+        <button id="hintBtn" onclick="showHint()" class="btn-3d px-3.5 py-3 rounded-2xl bg-app-amber/15 border-2 border-app-amber text-xs sm:text-sm font-extrabold text-app-amber flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0012 2z"/></svg>
+          <span>Gợi ý</span>
+        </button>
+        <button id="checkBtn" onclick="checkAnswer()" class="btn-3d btn-green flex-1 max-w-[230px] px-5 py-3 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wider">
+          Kiểm tra
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL (Original Answer / Essay Outline) -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event)">
+    <div class="bg-app-bg border-t-2 sm:border-2 border-app-border w-full max-w-3xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden fade-up">
+      <div class="px-5 py-4 bg-app-card border-b-2 border-app-border flex items-center justify-between gap-3">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-black text-white">Nội dung</h2>
+        <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-app-bg border-2 border-app-border flex items-center justify-center text-app-muted hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- CELEBRATION OVERLAY: BIG RED 10 POINTS -->
+  <div id="celebrationOverlay" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-md bg-app-card border-4 border-app-red rounded-[32px] p-6 sm:p-8 text-center pop-score-10 shadow-2xl">
+      <div class="flex justify-center mb-3">
+        <div class="w-16 h-16 rounded-2xl bg-app-red/15 border-2 border-app-red flex items-center justify-center text-app-red">
+          <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.1 6.7.9-4.9 4.7 1.2 6.6L12 17.1l-5.9 3.2 1.2-6.6L2.4 9l6.7-.9L12 2z"/></svg>
+        </div>
+      </div>
+      <div class="text-xs sm:text-sm font-black uppercase tracking-widest text-app-amber">Chúc mừng hoàn thành</div>
+      <h2 id="celebNlTitle" class="text-lg sm:text-xl font-black text-white mt-1">Ngữ liệu 1 — Nhà mẹ Lê</h2>
+      <div class="my-4 leading-none font-black text-[120px] sm:text-[148px] tracking-tighter score-10-red select-none">10</div>
+      <div class="text-base sm:text-lg font-black text-app-red uppercase tracking-wider mb-1">10 Điểm tuyệt đối</div>
+      <p class="text-xs sm:text-sm font-bold text-app-muted mb-6">Bạn đã thuộc hết tất cả câu hỏi của Ngữ liệu này!</p>
+      <button onclick="closeCelebrationAndGoHome()" class="btn-3d btn-green w-full py-3.5 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wider">
+        Quay lại màn hình chính
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-app-card border-2 border-app-amber text-app-amber text-xs sm:text-sm font-black shadow-xl text-center max-w-[90vw]"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CUSTOM SVG ICONS (ZERO EMOJI)
+    // =========================================================================
+    const ICONS = {
+      back: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+      book: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`,
+      pen: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+      tiles: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>`,
+      fill: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h6M4 17h16"/><rect x="12" y="10" width="8" height="4" rx="1"/></svg>`,
+      cards: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 6V4.5A2.5 2.5 0 019.5 2H19a2 2 0 012 2v11.5a2 2 0 01-2 2h-2"/></svg>`,
+      check: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`,
+      cross: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+      soundOn: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.8 5.2a9 9 0 010 13.6"/></svg>`,
+      soundOff: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`,
+      reset: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+    };
+
+    // =========================================================================
+    // 2. 100% VERBATIM DATA FROM STUDY GUIDE (KHÔNG RÚT GỌN MỘT CHỮ)
+    // =========================================================================
+    const CORPUS = {
+      1: {
+        id: 1,
+        name: 'Ngữ liệu 1',
+        title: 'Nhà mẹ Lê (Thạch Lam)',
+        genre: 'Truyện ngắn',
+        color: 'text-app-green',
+        border: 'border-app-green',
+        bgSoft: 'bg-app-green/15',
+        qa: [
+          {
+            q: 'Câu 1. Xác định ngôi kể và nhân vật chính của đoạn trích trên.',
+            a: 'Ngôi kể: Ngôi thứ ba (người kể chuyện giấu mình). Nhân vật chính: Bác Lê (mẹ Lê).',
+            chunks: [
+              'Ngôi kể: Ngôi thứ ba',
+              '(người kể chuyện giấu mình).',
+              'Nhân vật chính:',
+              'Bác Lê (mẹ Lê).'
+            ],
+            blank: 'Ngôi thứ ba',
+            blankSentence: 'Ngôi kể: [___] (người kể chuyện giấu mình). Nhân vật chính: Bác Lê (mẹ Lê).'
+          },
+          {
+            q: 'Câu 2. Chỉ ra những chi tiết miêu tả không gian sống và điều kiện sinh hoạt của mẹ con bác Lê trong đoạn trích.',
+            a: 'Những chi tiết miêu tả không gian sống và điều kiện sinh hoạt của mẹ con bác Lê: Ở một căn nhà cuối phố lụp xụp như những căn nhà khác. Mười hai con người chen chúc trong khoảng rộng chỉ bằng hai chiếc chiếu. Trong nhà chỉ có duy nhất một chiếc giường nan đã gãy nát. Mùa rét giải ổ rơm đầy nhà, mẹ con cùng nằm ngủ trên đó (trông như ổ chó, chó mẹ và chó con lúc nhúc).',
+            chunks: [
+              'Những chi tiết miêu tả không gian sống và điều kiện sinh hoạt của mẹ con bác Lê:',
+              'Ở một căn nhà cuối phố lụp xụp như những căn nhà khác.',
+              'Mười hai con người chen chúc trong khoảng rộng chỉ bằng hai chiếc chiếu.',
+              'Trong nhà chỉ có duy nhất một chiếc giường nan đã gãy nát.',
+              'Mùa rét giải ổ rơm đầy nhà, mẹ con cùng nằm ngủ trên đó (trông như ổ chó, chó mẹ và chó con lúc nhúc).'
+            ],
+            blank: 'hai chiếc chiếu',
+            blankSentence: 'Những chi tiết miêu tả không gian sống và điều kiện sinh hoạt của mẹ con bác Lê: Ở một căn nhà cuối phố lụp xụp như những căn nhà khác. Mười hai con người chen chúc trong khoảng rộng chỉ bằng [___]. Trong nhà chỉ có duy nhất một chiếc giường nan đã gãy nát. Mùa rét giải ổ rơm đầy nhà, mẹ con cùng nằm ngủ trên đó (trông như ổ chó, chó mẹ và chó con lúc nhúc).'
+          },
+          {
+            q: 'Câu 3. Phân tích tác dụng của biện pháp tu từ so sánh được sử dụng trong câu văn: “Dưới manh áo rách nát, thịt chúng nó thâm tím lại vì rét, như thịt con trâu chết.”',
+            a: 'Tác dụng: Về nghệ thuật: Tăng sức gợi hình, gợi cảm, tạo ấn tượng thị giác mạnh mẽ và nỗi ám ảnh sâu sắc cho người đọc. Về nội dung: Cụ thể hóa cái đói, cái rét cắt da cắt thịt đang đày đọa những đứa trẻ vô tội. Qua đó làm nổi bật bức tranh hiện thực tăm tối, cuộc sống bần cùng, thê thảm của người nông dân nghèo trước Cách mạng tháng Tám. Về tình cảm tác giả: Bộc lộ niềm xót xa, thương cảm sâu sắc của nhà văn Thạch Lam trước những kiếp người nhỏ bé, bất hạnh. Đồng cảm, yêu thương, xót xa cho hoàn cảnh của gia đình mẹ Lê nói riêng và người nông dân Việt Nam trước Cách mạng tháng Tám chung. Ca ngợi vẻ đẹp của tình mẫu tử; lên án, tố cáo tội ác của thực dân phát xít đã gây nên tình cảnh đói khổ của con người.',
+            chunks: [
+              'Tác dụng: Về nghệ thuật: Tăng sức gợi hình, gợi cảm, tạo ấn tượng thị giác mạnh mẽ và nỗi ám ảnh sâu sắc cho người đọc.',
+              'Về nội dung: Cụ thể hóa cái đói, cái rét cắt da cắt thịt đang đày đọa những đứa trẻ vô tội.',
+              'Qua đó làm nổi bật bức tranh hiện thực tăm tối, cuộc sống bần cùng, thê thảm của người nông dân nghèo trước Cách mạng tháng Tám.',
+              'Về tình cảm tác giả: Bộc lộ niềm xót xa, thương cảm sâu sắc của nhà văn Thạch Lam trước những kiếp người nhỏ bé, bất hạnh.',
+              'Đồng cảm, yêu thương, xót xa cho hoàn cảnh của gia đình mẹ Lê nói riêng và người nông dân Việt Nam trước Cách mạng tháng Tám chung.',
+              'Ca ngợi vẻ đẹp của tình mẫu tử; lên án, tố cáo tội ác của thực dân phát xít đã gây nên tình cảnh đói khổ của con người.'
+            ],
+            blank: 'Tăng sức gợi hình, gợi cảm',
+            blankSentence: 'Tác dụng: Về nghệ thuật: [___], tạo ấn tượng thị giác mạnh mẽ và nỗi ám ảnh sâu sắc cho người đọc. Về nội dung: Cụ thể hóa cái đói, cái rét cắt da cắt thịt đang đày đọa những đứa trẻ vô tội.'
+          },
+          {
+            q: 'Câu 4. Từ những hành động và tình cảm bác Lê dành cho các con (đặc biệt là bé HY), em hãy nhận xét về vẻ đẹp tâm hồn của nhân vật này.',
+            a: 'Qua cách bác Lê chăm sóc, nâng niu các con và dành tình thương đặc biệt cho bé Hy, ta thấy ở người mẹ nghèo này hội tụ những vẻ đẹp tâm hồn cao quý: Giàu đức hi sinh, hết lòng vì con: Dù lam lũ, nhọc nhằn quanh năm và bản thân cũng đói rét, bác vẫn cố gắng chắt chiu từng bát gạo, dùng hơi ấm của chính mình để ủ ấm cho đàn con. Có trái tim nhân hậu, vị tha và tình mẫu tử thiêng liêng: Bác yêu thương tất cả các con một cách công bằng nhưng lại dành sự chở che nhiều hơn cho đứa con thứ chín ốm yếu, thiệt thòi nhất. Sống thủy chung, nghĩa tình: Việc nâng niu bé Hy vì thằng bé “giống thầy cháu như đúc” và ngồi lặng yên nhớ chuyện xưa cho thấy bác Lê là người vợ nặng tình nặng nghĩa, luôn trân trọng ký ức về người chồng quá cố.',
+            chunks: [
+              'Qua cách bác Lê chăm sóc, nâng niu các con và dành tình thương đặc biệt cho bé Hy, ta thấy ở người mẹ nghèo này hội tụ những vẻ đẹp tâm hồn cao quý:',
+              'Giàu đức hi sinh, hết lòng vì con: Dù lam lũ, nhọc nhằn quanh năm và bản thân cũng đói rét, bác vẫn cố gắng chắt chiu từng bát gạo, dùng hơi ấm của chính mình để ủ ấm cho đàn con.',
+              'Có trái tim nhân hậu, vị tha và tình mẫu tử thiêng liêng: Bác yêu thương tất cả các con một cách công bằng nhưng lại dành sự chở che nhiều hơn cho đứa con thứ chín ốm yếu, thiệt thòi nhất.',
+              'Sống thủy chung, nghĩa tình: Việc nâng niu bé Hy vì thằng bé “giống thầy cháu như đúc” và ngồi lặng yên nhớ chuyện xưa cho thấy bác Lê là người vợ nặng tình nặng nghĩa, luôn trân trọng ký ức về người chồng quá cố.'
+            ],
+            blank: 'Giàu đức hi sinh',
+            blankSentence: 'Qua cách bác Lê chăm sóc, nâng niu các con và dành tình thương đặc biệt cho bé Hy, ta thấy ở người mẹ nghèo này hội tụ những vẻ đẹp tâm hồn cao quý: [___], hết lòng vì con.'
+          },
+          {
+            q: 'Câu 5. Qua cảnh ngộ khốn cùng nhưng ấm áp tình thương của gia đình bác Lê, anh/chị hãy rút ra 02 bài học có ý nghĩa sâu sắc nhất đối với bản thân (trình bày bằng một đoạn văn ngắn từ 5 – 7 dòng).',
+            a: 'Trân trọng giá trị của tình cảm gia đình và tình mẫu tử – điểm tựa tinh thần quý giá nhất giúp con người vượt qua mọi nghịch cảnh, thiếu thốn về vật chất. Nuôi dưỡng lòng trắc ẩn, sự đồng cảm và tinh thần sẻ chia đối với những mảnh đời nghèo khó, bất hạnh xung quanh mình trong cuộc sống. Cần biết sống lạc quan, yêu thương, chia sẻ. Cần biết yêu thương, quý trọng gia đình. Sống là không ngừng nỗ lực, cố gắng.',
+            chunks: [
+              'Trân trọng giá trị của tình cảm gia đình và tình mẫu tử – điểm tựa tinh thần quý giá nhất giúp con người vượt qua mọi nghịch cảnh, thiếu thốn về vật chất.',
+              'Nuôi dưỡng lòng trắc ẩn, sự đồng cảm và tinh thần sẻ chia đối với những mảnh đời nghèo khó, bất hạnh xung quanh mình trong cuộc sống.',
+              'Cần biết sống lạc quan, yêu thương, chia sẻ.',
+              'Cần biết yêu thương, quý trọng gia đình.',
+              'Sống là không ngừng nỗ lực, cố gắng.'
+            ],
+            blank: 'lòng trắc ẩn',
+            blankSentence: 'Nuôi dưỡng [___], sự đồng cảm và tinh thần sẻ chia đối với những mảnh đời nghèo khó, bất hạnh xung quanh mình trong cuộc sống.'
+          }
+        ]
+      },
+      2: {
+        id: 2,
+        name: 'Ngữ liệu 2',
+        title: 'Đôi bàn tay',
+        genre: 'Truyện ngắn',
+        color: 'text-app-blue',
+        border: 'border-app-blue',
+        bgSoft: 'bg-app-blue/15',
+        qa: [
+          {
+            q: 'Câu 1. Truyện ngắn “Đôi bàn tay của mẹ” được kể theo ngôi thứ mấy? Hãy chỉ ra các dấu hiệu trong văn bản giúp em nhận biết ngôi kể đó.',
+            a: 'Ngôi kể thứ nhất (người kể xưng “tôi”).',
+            chunks: ['Ngôi kể', 'thứ nhất', '(người kể xưng “tôi”).'],
+            blank: 'thứ nhất',
+            blankSentence: 'Ngôi kể [___] (người kể xưng “tôi”).'
+          },
+          {
+            q: 'Câu 2. Những đặc điểm nào của người mẹ được khắc họa trong văn bản trên?',
+            a: 'Những đặc điểm của người mẹ: tảo tần, chịu thương chịu khó; giàu đức hi sinh, hết lòng yêu thương và chăm lo cho con.',
+            chunks: [
+              'Những đặc điểm của người mẹ:',
+              'tảo tần, chịu thương chịu khó;',
+              'giàu đức hi sinh,',
+              'hết lòng yêu thương và chăm lo cho con.'
+            ],
+            blank: 'tảo tần',
+            blankSentence: 'Những đặc điểm của người mẹ: [___], chịu thương chịu khó; giàu đức hi sinh, hết lòng yêu thương và chăm lo cho con.'
+          },
+          {
+            q: 'Câu 3. Tìm các từ láy trong câu văn sau. Chọn một từ để giải thích nghĩa và nêu tác dụng của việc dùng từ láy đó: “Từ thuở nhỏ, tôi đã quen với dáng mẹ gầy gò, nhỏ bé luôn tất bật bên bếp lửa hồng hay lom khom ngoài cánh đồng lộng gió.”',
+            a: 'Các từ láy: gầy gò, tất bật, lom khom. Giải thích nghĩa: Gầy gò: dáng người gầy, thiếu sức sống. Tất bật: bận rộn, vội vã, làm việc không ngơi tay. Lom khom: dáng cúi khom lưng xuống để làm việc. Tác dụng: Giúp câu văn sinh động, giàu hình ảnh; khắc họa rõ nét vóc dáng nhỏ bé và sự vất vả, tần tảo của người mẹ. Bộc lộ sự trân trọng, biết ơn và yêu quý của người con dành cho những hy sinh thầm lặng của mẹ.',
+            chunks: [
+              'Các từ láy: gầy gò, tất bật, lom khom.',
+              'Giải thích nghĩa: Gầy gò: dáng người gầy, thiếu sức sống.',
+              'Tất bật: bận rộn, vội vã, làm việc không ngơi tay.',
+              'Lom khom: dáng cúi khom lưng xuống để làm việc.',
+              'Tác dụng: Giúp câu văn sinh động, giàu hình ảnh; khắc họa rõ nét vóc dáng nhỏ bé và sự vất vả, tần tảo của người mẹ.',
+              'Bộc lộ sự trân trọng, biết ơn và yêu quý của người con dành cho những hy sinh thầm lặng của mẹ.'
+            ],
+            blank: 'tất bật',
+            blankSentence: 'Các từ láy: gầy gò, [___], lom khom. Giải thích nghĩa: Gầy gò: dáng người gầy, thiếu sức sống. Tất bật: bận rộn, vội vã, làm việc không ngơi tay.'
+          },
+          {
+            q: 'Câu 4. Nhận xét tình cảm của nhân vật “tôi” dành cho người mẹ của mình?',
+            a: 'Nhận xét tình cảm: Nhân vật “tôi” vô cùng yêu thương, thấu hiểu, trân trọng và biết ơn mẹ. Biểu hiện qua chi tiết: Quan sát và thấu hiểu nỗi vất vả qua đôi bàn tay chai sần của mẹ; ghi nhớ sâu sắc sự chăm sóc của mẹ khi ốm; xúc động nghẹn ngào trước sự hi sinh của mẹ và tự nhủ cố gắng học tốt để đền đáp.',
+            chunks: [
+              'Nhận xét tình cảm: Nhân vật “tôi” vô cùng yêu thương, thấu hiểu, trân trọng và biết ơn mẹ.',
+              'Biểu hiện qua chi tiết: Quan sát và thấu hiểu nỗi vất vả qua đôi bàn tay chai sần của mẹ;',
+              'ghi nhớ sâu sắc sự chăm sóc của mẹ khi ốm;',
+              'xúc động nghẹn ngào trước sự hi sinh của mẹ và tự nhủ cố gắng học tốt để đền đáp.'
+            ],
+            blank: 'biết ơn',
+            blankSentence: 'Nhận xét tình cảm: Nhân vật “tôi” vô cùng yêu thương, thấu hiểu, trân trọng và [___] mẹ.'
+          },
+          {
+            q: 'Câu 5. Từ suy nghĩ và lời tự nhủ của nhân vật “tôi” ở cuối truyện, em rút ra bài học gì cho bản thân? (Trình bày khoảng 5 – 7 câu)',
+            a: 'Suy nghĩ của nhân vật “tôi”: Nhận ra sự hi sinh thầm lặng của mẹ và quyết tâm học tập thật tốt để không phụ lòng mẹ. Bài học rút ra: Phải biết trân trọng, yêu thương và thấu hiểu những vất vả của cha mẹ; thể hiện lòng biết ơn bằng những hành động thiết thực như ngoan ngoãn, chăm chỉ học tập, giúp đỡ gia đình.',
+            chunks: [
+              'Suy nghĩ của nhân vật “tôi”: Nhận ra sự hi sinh thầm lặng của mẹ và quyết tâm học tập thật tốt để không phụ lòng mẹ.',
+              'Bài học rút ra: Phải biết trân trọng, yêu thương và thấu hiểu những vất vả của cha mẹ;',
+              'thể hiện lòng biết ơn bằng những hành động thiết thực như ngoan ngoãn, chăm chỉ học tập, giúp đỡ gia đình.'
+            ],
+            blank: 'chăm chỉ học tập',
+            blankSentence: 'thể hiện lòng biết ơn bằng những hành động thiết thực như ngoan ngoãn, [___], giúp đỡ gia đình.'
+          }
+        ]
+      },
+      3: {
+        id: 3,
+        name: 'Ngữ liệu 3',
+        title: 'Chiếc hộp quý giá',
+        genre: 'Truyện ngắn',
+        color: 'text-app-amber',
+        border: 'border-app-amber',
+        bgSoft: 'bg-app-amber/15',
+        qa: [
+          {
+            q: 'Câu 1. Xác định ngôi kể của văn bản trên.',
+            a: 'Ngôi kể thứ ba.',
+            chunks: ['Ngôi kể', 'thứ ba.'],
+            blank: 'thứ ba',
+            blankSentence: 'Ngôi kể [___].'
+          },
+          {
+            q: 'Câu 2. Món quà mà cô con gái nhỏ muốn dành tặng cha mình trong chiếc hộp giấy là gì?',
+            a: 'Món quà mà cô con gái nhỏ muốn dành tặng cha mình trong chiếc hộp giấy là những nụ hôn.',
+            chunks: [
+              'Món quà mà cô con gái nhỏ',
+              'muốn dành tặng cha mình',
+              'trong chiếc hộp giấy',
+              'là những nụ hôn.'
+            ],
+            blank: 'nụ hôn',
+            blankSentence: 'Món quà mà cô con gái nhỏ muốn dành tặng cha mình trong chiếc hộp giấy là những [___].'
+          },
+          {
+            q: 'Câu 3. Chỉ ra phó từ và nêu tác dụng của phó từ đó trong câu văn sau: “Nhiều năm sau người cha vẫn giữ khư khư chiếc hộp giấy bên cạnh mình.”',
+            a: 'Phó từ: vẫn. Tác dụng: Bổ sung ý nghĩa chỉ sự tiếp diễn tương tự cho động từ “giữ”, nhấn mạnh hành động giữ chiếc hộp giấy của người cha kéo dài suốt nhiều năm không thay đổi.',
+            chunks: [
+              'Phó từ: vẫn.',
+              'Tác dụng: Bổ sung ý nghĩa chỉ sự tiếp diễn tương tự cho động từ “giữ”,',
+              'nhấn mạnh hành động giữ chiếc hộp giấy của người cha',
+              'kéo dài suốt nhiều năm không thay đổi.'
+            ],
+            blank: 'vẫn',
+            blankSentence: 'Phó từ: [___]. Tác dụng: Bổ sung ý nghĩa chỉ sự tiếp diễn tương tự cho động từ “giữ”.'
+          },
+          {
+            q: 'Câu 4. Nêu tác dụng của việc sử dụng từ láy trong câu văn sau: Cô bé ngước nhìn cha nước mắt rưng rưng: “Cha ơi, đó đâu phải là chiếc hộp rỗng, con đã thổi đầy những nụ hôn để tặng cha mà!”',
+            a: 'Từ láy: rưng rưng. Tác dụng: Làm cho câu văn sinh động, gợi hình gợi cảm…. Diễn tả tâm trạng xúc động của cô con gái và tình yêu thương của cô dành cho cha của mình. Nhắn nhủ người đọc bài học về tình yêu thương và cách ứng xử trong cuộc sống.',
+            chunks: [
+              'Từ láy: rưng rưng.',
+              'Tác dụng: Làm cho câu văn sinh động, gợi hình gợi cảm….',
+              'Diễn tả tâm trạng xúc động của cô con gái và tình yêu thương của cô dành cho cha của mình.',
+              'Nhắn nhủ người đọc bài học về tình yêu thương và cách ứng xử trong cuộc sống.'
+            ],
+            blank: 'rưng rưng',
+            blankSentence: 'Từ láy: [___]. Tác dụng: Làm cho câu văn sinh động, gợi hình gợi cảm….'
+          },
+          {
+            q: 'Câu 5. Qua văn bản trên, em thấy cô bé là người có tính cách như thế nào?',
+            a: 'Cô bé trong văn bản trên là người có tính cách: Hồn nhiên, ngây thơ; Ngoan ngoãn, hiếu thảo, rất yêu thương cha; Lạc quan, yêu đời.',
+            chunks: [
+              'Cô bé trong văn bản trên là người có tính cách:',
+              'Hồn nhiên, ngây thơ;',
+              'Ngoan ngoãn, hiếu thảo, rất yêu thương cha;',
+              'Lạc quan, yêu đời.'
+            ],
+            blank: 'hiếu thảo',
+            blankSentence: 'Cô bé trong văn bản trên là người có tính cách: Hồn nhiên, ngây thơ; Ngoan ngoãn, [___], rất yêu thương cha; Lạc quan, yêu đời.'
+          },
+          {
+            q: 'Câu 6. Từ văn bản trên, em rút ra bài học gì cho bản thân? (trình bày 3-5 dòng).',
+            a: 'Bài học: Cần biết trân trọng, nâng niu những món quà dù là nhỏ bé khi được trao tặng. Yêu thương những người thân … Sống vui vẻ, lạc quan…',
+            chunks: [
+              'Bài học: Cần biết trân trọng, nâng niu',
+              'những món quà dù là nhỏ bé khi được trao tặng.',
+              'Yêu thương những người thân …',
+              'Sống vui vẻ, lạc quan…'
+            ],
+            blank: 'trân trọng',
+            blankSentence: 'Bài học: Cần biết [___], nâng niu những món quà dù là nhỏ bé khi được trao tặng.'
+          }
+        ]
+      },
+      4: {
+        id: 4,
+        name: 'Ngữ liệu 4',
+        title: 'Mưa (Nguyễn Diệu)',
+        genre: 'Thơ bốn chữ',
+        color: 'text-app-purple',
+        border: 'border-app-purple',
+        bgSoft: 'bg-app-purple/15',
+        qa: [
+          {
+            q: 'Câu 1. Xác định thể thơ và chỉ ra các từ láy được sử dụng trong bài thơ trên.',
+            a: 'Thể thơ: Thể thơ bốn chữ. Các từ láy có trong bài thơ: tí tách, lần lượt, trắng xóa, phập phồng.',
+            chunks: [
+              'Thể thơ: Thể thơ bốn chữ.',
+              'Các từ láy có trong bài thơ:',
+              'tí tách, lần lượt,',
+              'trắng xóa, phập phồng.'
+            ],
+            blank: 'bốn chữ',
+            blankSentence: 'Thể thơ: Thể thơ [___]. Các từ láy có trong bài thơ: tí tách, lần lượt, trắng xóa, phập phồng.'
+          },
+          {
+            q: 'Câu 2. Tìm những hình ảnh thiên nhiên và sự vật chịu tác động trực tiếp của cơn mưa được nhắc đến trong khổ thơ thứ hai và thứ ba.',
+            a: 'Những hình ảnh thiên nhiên và sự vật chịu tác động trực tiếp của cơn mưa trong khổ thơ 2 và 3 gồm: Khổ 2: cái sân, chiếc lá, bong bóng (nước). Khổ 3: cánh hoa, chồi biếc, bụi (bặm).',
+            chunks: [
+              'Những hình ảnh thiên nhiên và sự vật chịu tác động trực tiếp của cơn mưa trong khổ thơ 2 và 3 gồm:',
+              'Khổ 2: cái sân, chiếc lá, bong bóng (nước).',
+              'Khổ 3: cánh hoa, chồi biếc, bụi (bặm).'
+            ],
+            blank: 'chồi biếc',
+            blankSentence: 'Khổ 2: cái sân, chiếc lá, bong bóng (nước). Khổ 3: cánh hoa, [___], bụi (bặm).'
+          },
+          {
+            q: 'Câu 3. Chỉ ra và phân tích tác dụng của biện pháp tu từ nhân hóa được sử dụng trong hai dòng thơ: “Mưa nâng cánh hoa/ Mưa gọi chồi biếc”.',
+            a: 'Biện pháp nhân hóa: Tác giả dùng những từ ngữ chỉ hành động của con người (“nâng”, “gọi”) để miêu tả hoạt động của cơn mưa (“Mưa nâng cánh hoa / Mưa gọi chồi biếc”). Tác dụng: Về nghệ thuật: Giúp câu thơ trở nên sinh động, gợi hình, gợi cảm, giàu nhịp điệu và gần gũi với tâm hồn trẻ thơ. Về nội dung: Biến mưa thành một người bạn dịu dàng, ân cần chăm sóc, đánh thức cây cỏ đâm chồi nảy lộc; qua đó thể hiện sự quan sát tinh tế và tình yêu thiên nhiên tha thiết của nhà thơ.',
+            chunks: [
+              'Biện pháp nhân hóa: Tác giả dùng những từ ngữ chỉ hành động của con người (“nâng”, “gọi”) để miêu tả hoạt động của cơn mưa (“Mưa nâng cánh hoa / Mưa gọi chồi biếc”).',
+              'Tác dụng: Về nghệ thuật: Giúp câu thơ trở nên sinh động, gợi hình, gợi cảm, giàu nhịp điệu và gần gũi với tâm hồn trẻ thơ.',
+              'Về nội dung: Biến mưa thành một người bạn dịu dàng, ân cần chăm sóc, đánh thức cây cỏ đâm chồi nảy lộc; qua đó thể hiện sự quan sát tinh tế và tình yêu thiên nhiên tha thiết của nhà thơ.'
+            ],
+            blank: 'nhân hóa',
+            blankSentence: 'Biện pháp [___]: Tác giả dùng những từ ngữ chỉ hành động của con người (“nâng”, “gọi”) để miêu tả hoạt động của cơn mưa.'
+          },
+          {
+            q: 'Câu 4. Nhận xét về tình cảm, thái độ của nhân vật trữ tình “tôi” dành cho mưa được thể hiện qua khổ thơ cuối.',
+            a: 'Qua khổ thơ cuối “Mưa rơi, mưa rơi / Mưa là bạn tôi / Mưa là nốt nhạc / Tôi hát thành lời…”, nhân vật trữ tình thể hiện tình cảm, thái độ: Yêu mến, trân trọng và coi mưa như một người bạn thân thiết, tri kỷ luôn đồng hành cùng tuổi thơ. Say sưa, vui tươi và hòa nhịp cùng thiên nhiên, biến tiếng mưa thành giai điệu âm nhạc để cất lên tiếng hát hồn nhiên, yêu đời.',
+            chunks: [
+              'Qua khổ thơ cuối “Mưa rơi, mưa rơi / Mưa là bạn tôi / Mưa là nốt nhạc / Tôi hát thành lời…”, nhân vật trữ tình thể hiện tình cảm, thái độ:',
+              'Yêu mến, trân trọng và coi mưa như một người bạn thân thiết, tri kỷ luôn đồng hành cùng tuổi thơ.',
+              'Say sưa, vui tươi và hòa nhịp cùng thiên nhiên, biến tiếng mưa thành giai điệu âm nhạc để cất lên tiếng hát hồn nhiên, yêu đời.'
+            ],
+            blank: 'người bạn thân thiết',
+            blankSentence: 'Yêu mến, trân trọng và coi mưa như một [___], tri kỷ luôn đồng hành cùng tuổi thơ.'
+          },
+          {
+            q: 'Câu 5. Từ hình ảnh cơn mưa mang lại sự tươi mát, sạch đẹp cho vạn vật trong bài thơ, em hãy nêu 02 việc làm cụ thể của bản thân để góp phần giữ gìn và bảo vệ môi trường xanh – sạch – đẹp (trình bày bằng một đoạn văn ngắn từ 4 – 6 dòng).',
+            a: 'Tích cực trồng và chăm sóc cây xanh ở gia đình, trường học để giữ gìn mảng xanh cho thiên nhiên. Giữ gìn vệ sinh chung, bỏ rác đúng nơi quy định và hạn chế sử dụng đồ nhựa dùng một lần để môi trường sống luôn sạch đẹp.',
+            chunks: [
+              'Tích cực trồng và chăm sóc cây xanh ở gia đình, trường học để giữ gìn mảng xanh cho thiên nhiên.',
+              'Giữ gìn vệ sinh chung, bỏ rác đúng nơi quy định',
+              'và hạn chế sử dụng đồ nhựa dùng một lần để môi trường sống luôn sạch đẹp.'
+            ],
+            blank: 'cây xanh',
+            blankSentence: 'Tích cực trồng và chăm sóc [___] ở gia đình, trường học để giữ gìn mảng xanh cho thiên nhiên.'
+          }
+        ]
+      }
+    };
+
+    const ESSAY_OUTLINE = `1. Mở bài: Giới thiệu người mà em muốn bày tỏ tình cảm, suy nghĩ. Bày tỏ tình cảm, ấn tượng ban đầu của em về người đó.
+
+2. Thân bài: Trình bày tình cảm, suy nghĩ về những đặc điểm nổi bật (ngoại hình, tính tình, sở thích, công việc...). Sự gắn bó của người ấy với bản thân em: hồi tưởng kỉ niệm, suy nghĩ, bài học rút ra.
+
+3. Kết bài: Khẳng định lại tình cảm, suy nghĩ. Bày tỏ mong muốn, nguyện vọng.`;
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORE_KEY = 'loc_cuteo_nv7_v1';
+    function makeDefaultState() {
+      const mastery = {};
+      [1, 2, 3, 4].forEach(nl => {
+        mastery[nl] = {};
+        CORPUS[nl].qa.forEach((_, idx) => { mastery[nl][idx] = false; });
+      });
+      return { sound: true, score: 0, streak: 0, awarded10: {}, mastery };
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return makeDefaultState();
+        return { ...makeDefaultState(), ...JSON.parse(raw) };
+      } catch { return makeDefaultState(); }
+    })();
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    // View & gameplay runtime state
+    let view = 'home'; // 'home' | 'menu' | 'play'
+    let activeNl = 1;
+    let activeMode = 'tiles'; // 'tiles' | 'fill' | 'flashcard'
+    let qIdx = 0;
+    let answered = false;
+    let hintStep = 0;
+    let flashcardFlipped = false;
+
+    // FIXED WORD BANK (Never reshuffles on click!)
+    let currentShuffledTiles = []; // [{ id, text, selected }]
+    let placedTileIds = [];        // [id1, id2, ...]
+
+    // Audio
+    let audioCtx = null;
+    function beep(freq, dur = 0.1, type = 'triangle', delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = audioCtx.currentTime + delay;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(t);
+        o.stop(t + dur);
+      } catch {}
+    }
+    function sfxTap() { beep(520, 0.045, 'triangle'); }
+    function sfxOk() {
+      beep(587.33, 0.1, 'triangle', 0);
+      beep(783.99, 0.12, 'triangle', 0.08);
+      beep(1046.5, 0.22, 'triangle', 0.17);
+    }
+    function sfxBad() { beep(240, 0.14, 'sawtooth', 0); beep(175, 0.2, 'sawtooth', 0.1); }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveState();
+      updateHeader();
+      showToast(state.sound ? 'Đã bật âm thanh' : 'Đã tắt âm thanh');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // Strong 1-second shake + device vibration on CORRECT answer
+    function triggerCorrectShake1s() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(1000); } catch {}
+      }
+      document.body.classList.remove('shake-correct-1s');
+      void document.body.offsetWidth; // restart animation cleanly
+      document.body.classList.add('shake-correct-1s');
+      setTimeout(() => {
+        document.body.classList.remove('shake-correct-1s');
+      }, 1050);
+    }
+
+    function spawnConfetti() {
+      const colors = ['#FF3B30', '#FFC800', '#58CC02', '#1CB0F6', '#B77BFF'];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+        el.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }
+    }
+
+    function normVi(s) {
+      return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function shuffleOnce(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getNlMasteredCount(nl) {
+      const list = CORPUS[nl].qa;
+      const m = state.mastery[nl] || {};
+      return list.filter((_, i) => m[i] === true).length;
+    }
+
+    function getNlPct(nl) {
+      return Math.round((getNlMasteredCount(nl) / CORPUS[nl].qa.length) * 100);
+    }
+
+    function updateHeader() {
+      document.getElementById('headerScore').textContent = state.score;
+      document.getElementById('headerStreak').textContent = state.streak;
+      document.getElementById('soundToggleBtn').innerHTML = state.sound ? ICONS.soundOn : ICONS.soundOff;
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    function goHome() {
+      sfxTap();
+      view = 'home';
+      document.getElementById('gameFooter').classList.add('hidden');
+      render();
+    }
+
+    function openNgulieu(nl) {
+      sfxTap();
+      activeNl = nl;
+      view = 'menu';
+      document.getElementById('gameFooter').classList.add('hidden');
+      render();
+    }
+
+    function startMode(mode) {
+      sfxTap();
+      activeMode = mode;
+      view = 'play';
+      qIdx = 0;
+      initQuestionState();
+      render();
+    }
+
+    function initQuestionState() {
+      const item = CORPUS[activeNl].qa[qIdx % CORPUS[activeNl].qa.length];
+      // Shuffle ONLY ONCE per question — never when clicking tiles!
+      currentShuffledTiles = shuffleOnce(item.chunks).map((text, idx) => ({
+        id: idx,
+        text,
+        selected: false
+      }));
+      placedTileIds = [];
+      answered = false;
+      hintStep = 0;
+      flashcardFlipped = false;
+    }
+
+    // =========================================================================
+    // 5. RENDERERS
+    // =========================================================================
+    function render() {
+      updateHeader();
+      const main = document.getElementById('appMain');
+      if (view === 'home') renderHome(main);
+      else if (view === 'menu') renderMenu(main);
+      else renderPlay(main);
+    }
+
+    function renderHome(main) {
+      const totalDone = [1,2,3,4].reduce((s, n) => s + getNlMasteredCount(n), 0);
+      const totalAll = [1,2,3,4].reduce((s, n) => s + CORPUS[n].qa.length, 0);
+      const totalPct = Math.round((totalDone / totalAll) * 100);
+
+      main.innerHTML = `
+        <div class="fade-up space-y-5">
+          <div class="text-center pt-1">
+            <h2 class="text-2xl sm:text-3xl font-black text-white">Lộc Cuteo — Ôn tập Ngữ văn 7</h2>
+            <p class="text-xs sm:text-sm font-bold text-app-muted mt-1">Chọn một mục Ngữ liệu để bắt đầu chơi và học thuộc nguyên văn</p>
+          </div>
+
+          <!-- Overall Mastery Progress Bar -->
+          <div class="bg-app-card border-2 border-app-border rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-xs font-black mb-1.5">
+              <span class="text-app-muted uppercase">Tiến độ thuộc bài toàn bộ</span>
+              <span class="text-app-green">${totalDone}/${totalAll} câu (${totalPct}%)</span>
+            </div>
+            <div class="w-full h-3 bg-app-bg rounded-full overflow-hidden border border-app-border">
+              <div class="h-full bg-app-green rounded-full transition-all" style="width:${totalPct}%"></div>
+            </div>
+          </div>
+
+          <!-- 4 Ngữ liệu Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${[1, 2, 3, 4].map(nl => {
+              const c = CORPUS[nl];
+              const pct = getNlPct(nl);
+              const done = getNlMasteredCount(nl);
+              return `
+                <button onclick="openNgulieu(${nl})" class="btn-3d tile-card rounded-3xl p-5 text-left flex flex-col justify-between gap-4 hover:border-app-blue">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-11 h-11 rounded-2xl ${c.bgSoft} border-2 ${c.border} flex items-center justify-center ${c.color} shrink-0">
+                      ${ICONS.book}
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-app-bg border border-app-border text-xs font-black ${pct === 100 ? 'text-app-red' : 'text-app-amber'}">
+                      ${pct === 100 ? '10 điểm' : `${done}/${c.qa.length} câu`}
+                    </span>
+                  </div>
+                  <div>
+                    <div class="text-xs font-black uppercase tracking-wider ${c.color}">${c.name}</div>
+                    <div class="text-xl font-black text-white mt-0.5">${c.title}</div>
+                    <div class="text-xs font-bold text-app-muted mt-1">${c.genre} • ${c.qa.length} câu hỏi nguyên văn</div>
+                  </div>
+                  <div class="w-full h-2.5 bg-app-bg rounded-full overflow-hidden border border-app-border">
+                    <div class="h-full ${pct === 100 ? 'bg-app-red' : 'bg-app-green'} rounded-full transition-all" style="width:${pct}%"></div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 1 Button for Writing Outline -->
+          <div class="flex justify-center pt-1">
+            <button onclick="openEssayModal()" class="btn-3d px-5 py-3 rounded-2xl bg-app-card border-2 border-app-amber text-xs sm:text-sm font-black text-app-amber flex items-center gap-2">
+              ${ICONS.pen}
+              <span>Xem Dàn ý Phần Viết</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMenu(main) {
+      const c = CORPUS[activeNl];
+      const pct = getNlPct(activeNl);
+      const modes = [
+        { id: 'tiles', title: 'Sắp xếp nguyên câu', desc: 'Ghép nguyên văn đáp án đề cương (kho từ cố định không đảo)', icon: ICONS.tiles, color: 'text-app-blue', border: 'border-app-blue' },
+        { id: 'fill', title: 'Điền từ / Ghi chữ', desc: 'Điền từ còn thiếu vào câu đáp án nguyên văn', icon: ICONS.fill, color: 'text-app-green', border: 'border-app-green' },
+        { id: 'flashcard', title: 'Flashcard nguyên văn', desc: 'Xem toàn bộ đáp án chuẩn & đánh dấu đã thuộc', icon: ICONS.cards, color: 'text-app-amber', border: 'border-app-amber' },
+      ];
+
+      main.innerHTML = `
+        <div class="fade-up space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="goHome()" class="btn-3d px-3.5 py-2 rounded-xl bg-app-card border-2 border-app-border text-xs font-black text-app-text flex items-center gap-1.5">
+              ${ICONS.back}
+              <span>Trang chủ</span>
+            </button>
+            <button onclick="openSourceModal(${activeNl})" class="btn-3d px-3.5 py-2 rounded-xl bg-app-card border-2 border-app-blue text-xs font-black text-app-blue flex items-center gap-1.5">
+              ${ICONS.book}
+              <span>Xem đáp án nguyên văn</span>
+            </button>
+          </div>
+
+          <div class="bg-app-card border-2 border-app-border rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-black uppercase ${c.color}">${c.name} • ${c.genre}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">${c.title}</h2>
+              <p class="text-xs font-bold text-app-muted mt-0.5">Đã thuộc: ${getNlMasteredCount(activeNl)}/${c.qa.length} câu (${pct}%)</p>
+            </div>
+            <button onclick="resetNl(${activeNl})" class="btn-3d px-3 py-2 rounded-xl bg-app-bg border-2 border-app-border text-xs font-extrabold text-app-muted hover:text-app-red flex items-center gap-1.5">
+              ${ICONS.reset}
+              <span>Làm lại</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${modes.map(m => `
+              <button onclick="startMode('${m.id}')" class="btn-3d tile-card rounded-2xl p-4 text-left flex flex-col gap-3">
+                <div class="w-10 h-10 rounded-xl bg-app-bg border-2 ${m.border} ${m.color} flex items-center justify-center shrink-0">
+                  ${m.icon}
+                </div>
+                <div>
+                  <div class="text-sm sm:text-base font-black text-white">${m.title}</div>
+                  <div class="text-xs font-bold text-app-muted mt-1 leading-snug">${m.desc}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="bg-app-card border-2 border-app-border rounded-3xl p-4 space-y-2.5">
+            <h3 class="text-sm font-black text-white">Danh sách câu hỏi (${c.qa.length} câu)</h3>
+            ${c.qa.map((item, i) => {
+              const done = state.mastery[activeNl]?.[i] === true;
+              return `
+                <div class="p-3 rounded-2xl bg-app-bg border border-app-border flex items-start justify-between gap-3">
+                  <p class="text-xs sm:text-sm font-bold text-app-text">${escapeHtml(item.q)}</p>
+                  <span class="shrink-0 text-[11px] font-black px-2 py-0.5 rounded-lg ${done ? 'bg-app-green/20 text-app-green' : 'bg-app-card text-app-muted'}">${done ? 'Đã thuộc' : 'Chưa thuộc'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlay(main) {
+      const c = CORPUS[activeNl];
+      const idx = qIdx % c.qa.length;
+      const item = c.qa[idx];
+      const footer = document.getElementById('gameFooter');
+      document.getElementById('feedbackBar').classList.add('hidden');
+      document.getElementById('checkBtn').disabled = false;
+
+      const headerBar = `
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <button onclick="openNgulieu(${activeNl})" class="btn-3d px-3 py-1.5 rounded-xl bg-app-card border-2 border-app-border text-xs font-black text-app-muted hover:text-white flex items-center gap-1">
+            ${ICONS.back}
+            <span>Quay lại</span>
+          </button>
+          <div class="flex-1 mx-2 h-3 bg-app-card rounded-full overflow-hidden border border-app-border">
+            <div class="h-full bg-app-green rounded-full transition-all" style="width:${getNlPct(activeNl)}%"></div>
+          </div>
+          <span class="text-xs font-black text-app-muted shrink-0">${idx + 1}/${c.qa.length}</span>
+        </div>
+      `;
+
+      if (activeMode === 'tiles') {
+        footer.classList.remove('hidden');
+        main.innerHTML = `
+          <div class="fade-up">
+            ${headerBar}
+            <div class="bg-app-card border-2 border-app-border rounded-3xl p-4 sm:p-6">
+              <div class="text-xs font-black uppercase text-app-blue mb-2">Sắp xếp nguyên câu</div>
+              <p class="text-sm sm:text-base font-extrabold text-white mb-4">${escapeHtml(item.q)}</p>
+
+              <!-- Placed answer zone -->
+              <div id="placedZone" class="min-h-[104px] p-3 rounded-2xl bg-app-bg border-2 border-dashed border-app-border flex flex-col gap-2 mb-5"></div>
+
+              <!-- FIXED-POSITION WORD BANK -->
+              <div id="trayZone" class="flex flex-col gap-2"></div>
+            </div>
+          </div>
+        `;
+        renderFixedWordBank();
+      } else if (activeMode === 'fill') {
+        footer.classList.remove('hidden');
+        const parts = item.blankSentence.split('[___]');
+        main.innerHTML = `
+          <div class="fade-up">
+            ${headerBar}
+            <div class="bg-app-card border-2 border-app-border rounded-3xl p-4 sm:p-6">
+              <div class="text-xs font-black uppercase text-app-green mb-2">Điền từ / Ghi chữ vào chỗ trống</div>
+              <p class="text-sm sm:text-base font-extrabold text-white mb-4">${escapeHtml(item.q)}</p>
+              <div class="p-4 rounded-2xl bg-app-bg border-2 border-app-border text-sm sm:text-base font-bold leading-relaxed text-app-text">
+                ${escapeHtml(parts[0] || '')}
+                <input id="fillInput" type="text" placeholder="ghi chữ..." class="inline-block w-48 max-w-full mx-1 my-1 px-3 py-1 rounded-xl bg-app-card border-2 border-app-green text-white font-black focus:outline-none" />
+                ${escapeHtml(parts[1] || '')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeMode === 'flashcard') {
+        footer.classList.add('hidden');
+        const isDone = state.mastery[activeNl]?.[idx] === true;
+        main.innerHTML = `
+          <div class="fade-up">
+            ${headerBar}
+            <div class="bg-app-card border-2 border-app-border rounded-3xl p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-app-amber">Flashcard nguyên văn</span>
+                <span class="text-xs font-black ${isDone ? 'text-app-green' : 'text-app-muted'}">${isDone ? 'Đã thuộc' : 'Chưa thuộc'}</span>
+              </div>
+
+              <div onclick="flipFlashcard()" class="cursor-pointer min-h-[210px] p-5 rounded-2xl bg-app-bg border-2 ${flashcardFlipped ? 'border-app-green' : 'border-app-blue'} flex flex-col justify-center gap-3 transition">
+                <div class="text-[11px] font-black uppercase ${flashcardFlipped ? 'text-app-green' : 'text-app-blue'}">
+                  ${flashcardFlipped ? 'Đáp án nguyên văn' : 'Câu hỏi (Chạm để lật xem đáp án)'}
+                </div>
+                <p class="text-sm sm:text-base font-bold text-white leading-relaxed">
+                  ${escapeHtml(flashcardFlipped ? item.a : item.q)}
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="markFlashcard(false)" class="btn-3d btn-amber py-3 rounded-2xl text-xs sm:text-sm font-black uppercase">Cần xem lại</button>
+                <button onclick="markFlashcard(true)" class="btn-3d btn-green py-3 rounded-2xl text-xs sm:text-sm font-black uppercase">Đã thuộc câu này</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function flipFlashcard() {
+      sfxTap();
+      flashcardFlipped = !flashcardFlipped;
+      render();
+    }
+
+    function markFlashcard(isMastered) {
+      const idx = qIdx % CORPUS[activeNl].qa.length;
+      if (isMastered) {
+        sfxOk();
+        triggerCorrectShake1s();
+        markQuestionCorrect(activeNl, idx);
+      } else {
+        sfxTap();
+      }
+      if (!isCelebrationOpen()) nextStep();
+    }
+
+    // =========================================================================
+    // 6. FIXED WORD BANK — ABSOLUTELY NEVER RESHUFFLES
+    // =========================================================================
+    function renderFixedWordBank() {
+      const placedZone = document.getElementById('placedZone');
+      const trayZone = document.getElementById('trayZone');
+      if (!placedZone || !trayZone) return;
+
+      if (placedTileIds.length === 0) {
+        placedZone.innerHTML = '<span class="text-xs font-bold text-app-muted py-4 text-center">Chạm từng mảnh ghép bên dưới để xếp thành nguyên văn đáp án...</span>';
+      } else {
+        placedZone.innerHTML = placedTileIds.map(id => {
+          const tile = currentShuffledTiles.find(t => t.id === id);
+          return `
+            <button type="button" onclick="removePlacedTile(${id})" class="tile-card picked w-full px-3.5 py-2.5 rounded-2xl text-left text-xs sm:text-sm font-extrabold text-white leading-snug">
+              ${escapeHtml(tile.text)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Render in fixed order — selected items become visibility: hidden placeholders
+      trayZone.innerHTML = currentShuffledTiles.map(tile => `
+        <button type="button" onclick="placeTile(${tile.id})" class="tile-card w-full px-3.5 py-2.5 rounded-2xl text-left text-xs sm:text-sm font-extrabold text-white leading-snug ${tile.selected ? 'tile-slot-fixed' : ''}">
+          ${escapeHtml(tile.text)}
+        </button>
+      `).join('');
+    }
+
+    function placeTile(id) {
+      if (answered) return;
+      const tile = currentShuffledTiles.find(t => t.id === id);
+      if (!tile || tile.selected) return;
+      sfxTap();
+      tile.selected = true;
+      placedTileIds.push(id);
+      renderFixedWordBank();
+    }
+
+    function removePlacedTile(id) {
+      if (answered) return;
+      const tile = currentShuffledTiles.find(t => t.id === id);
+      if (!tile || !tile.selected) return;
+      sfxTap();
+      tile.selected = false;
+      placedTileIds = placedTileIds.filter(x => x !== id);
+      renderFixedWordBank();
+    }
+
+    // =========================================================================
+    // 7. CHECKING, 1-SECOND SHAKE & BIG RED 10 CELEBRATION
+    // =========================================================================
+    function markQuestionCorrect(nl, idx) {
+      state.mastery[nl][idx] = true;
+      state.score += 2;
+      state.streak += 1;
+
+      const done = getNlMasteredCount(nl);
+      const total = CORPUS[nl].qa.length;
+      if (done === total) {
+        if (!state.awarded10[nl]) {
+          state.score += 10;
+          state.awarded10[nl] = true;
+        }
+        saveState();
+        updateHeader();
+        setTimeout(() => showCelebration10(nl), 450);
+      } else {
+        saveState();
+        updateHeader();
+      }
+    }
+
+    function isCelebrationOpen() {
+      return !document.getElementById('celebrationOverlay').classList.contains('hidden');
+    }
+
+    function showCelebration10(nl) {
+      const c = CORPUS[nl];
+      document.getElementById('celebNlTitle').textContent = `${c.name} — ${c.title}`;
+      document.getElementById('celebrationOverlay').classList.remove('hidden');
+      spawnConfetti();
+      sfxOk();
+    }
+
+    function closeCelebrationAndGoHome() {
+      document.getElementById('celebrationOverlay').classList.add('hidden');
+      goHome();
+    }
+
+    function showFeedback(ok, heading, text) {
+      answered = true;
+      const bar = document.getElementById('feedbackBar');
+      const icon = document.getElementById('feedbackIcon');
+      const h = document.getElementById('feedbackHeading');
+      const t = document.getElementById('feedbackText');
+      const next = document.getElementById('feedbackNextBtn');
+
+      bar.classList.remove('hidden');
+      if (ok) {
+        bar.className = 'border-t-2 border-app-green bg-[#153112] px-4 py-3';
+        icon.className = 'w-7 h-7 rounded-full bg-app-green text-app-bg flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = ICONS.check;
+        h.className = 'text-sm sm:text-base font-black text-app-green';
+        next.className = 'btn-3d btn-green shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
+      } else {
+        bar.className = 'border-t-2 border-app-red bg-[#38151A] px-4 py-3';
+        icon.className = 'w-7 h-7 rounded-full bg-app-red text-white flex items-center justify-center shrink-0 mt-0.5';
+        icon.innerHTML = ICONS.cross;
+        h.className = 'text-sm sm:text-base font-black text-app-red';
+        next.className = 'btn-3d btn-red shrink-0 px-5 py-2.5 rounded-2xl text-sm font-black uppercase';
+      }
+      h.textContent = heading;
+      t.textContent = text;
+      document.getElementById('checkBtn').disabled = true;
+    }
+
+    function checkAnswer() {
+      const idx = qIdx % CORPUS[activeNl].qa.length;
+      const item = CORPUS[activeNl].qa[idx];
+
+      if (activeMode === 'tiles') {
+        const userText = placedTileIds.map(id => currentShuffledTiles.find(t => t.id === id).text).join(' ');
+        const targetText = item.chunks.join(' ');
+        const ok = normVi(userText) === normVi(targetText);
+        if (ok) {
+          sfxOk();
+          triggerCorrectShake1s();
+          markQuestionCorrect(activeNl, idx);
+          showFeedback(true, 'Chính xác tuyệt đối!', item.a);
+        } else {
+          state.streak = 0;
+          saveState();
+          updateHeader();
+          sfxBad();
+          showFeedback(false, 'Chưa đúng thứ tự nguyên văn!', `Đáp án nguyên văn:\n${item.a}`);
+        }
+      } else if (activeMode === 'fill') {
+        const val = normVi(document.getElementById('fillInput')?.value || '');
+        const target = normVi(item.blank);
+        const ok = val.length > 0 && (val === target || (val.length >= 3 && target.includes(val)));
+        if (ok) {
+          sfxOk();
+          triggerCorrectShake1s();
+          markQuestionCorrect(activeNl, idx);
+          showFeedback(true, 'Điền chuẩn nguyên văn!', item.a);
+        } else {
+          state.streak = 0;
+          saveState();
+          updateHeader();
+          sfxBad();
+          showFeedback(false, `Từ đúng là: "${item.blank}"`, item.a);
+        }
+      }
+    }
+
+    function showHint() {
+      const item = CORPUS[activeNl].qa[qIdx % CORPUS[activeNl].qa.length];
+      hintStep += 1;
+      sfxTap();
+      if (activeMode === 'tiles') {
+        const nextIdx = Math.min(placedTileIds.length, item.chunks.length - 1);
+        showToast(`Gợi ý mảnh tiếp theo: ${item.chunks[nextIdx]}`);
+      } else {
+        if (hintStep === 1) showToast(`Gợi ý chữ đầu: ${item.blank.slice(0, Math.ceil(item.blank.length / 2))}...`);
+        else showToast(`Đáp án: ${item.blank}`);
+      }
+    }
+
+    function skipStep() {
+      sfxTap();
+      nextStep();
+    }
+
+    function nextStep() {
+      qIdx = (qIdx + 1) % CORPUS[activeNl].qa.length;
+      initQuestionState();
+      render();
+    }
+
+    function resetNl(nl) {
+      CORPUS[nl].qa.forEach((_, i) => { state.mastery[nl][i] = false; });
+      delete state.awarded10[nl];
+      saveState();
+      showToast(`Đã đặt lại tiến độ ${CORPUS[nl].name}`);
+      render();
+    }
+
+    // =========================================================================
+    // 8. MODALS (VERBATIM ANSWERS & ESSAY OUTLINE)
+    // =========================================================================
+    function openSourceModal(nl) {
+      const c = CORPUS[nl];
+      document.getElementById('modalTitle').textContent = `${c.name}: ${c.title} — Đáp án nguyên văn`;
+      document.getElementById('modalBody').innerHTML = c.qa.map(item => `
+        <div class="p-4 rounded-2xl bg-app-card border border-app-border space-y-1.5">
+          <div class="font-extrabold text-white text-xs sm:text-sm">${escapeHtml(item.q)}</div>
+          <div class="font-bold text-app-green text-xs sm:text-sm leading-relaxed">${escapeHtml(item.a)}</div>
+        </div>
+      `).join('');
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function openEssayModal() {
+      document.getElementById('modalTitle').textContent = 'Phần Viết — Dàn ý tham khảo';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="p-4 rounded-2xl bg-app-card border-2 border-app-border">
+          <pre class="whitespace-pre-wrap font-sans text-sm text-app-text leading-relaxed">${escapeHtml(ESSAY_OUTLINE)}</pre>
+        </div>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+    function closeModalOnBackdrop(e) { if (e.target.id === 'modalBackdrop') closeModal(); }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
